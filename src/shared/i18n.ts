@@ -7,3 +7,11 @@ export type MessageKey = keyof typeof messages;
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key, substitutions);
 }
+
+/** Data e hora no idioma da interface da extensão (o mesmo dos textos). */
+export function formatDateTime(date: Date): string {
+  return date.toLocaleString(browser.i18n.getUILanguage(), {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+}

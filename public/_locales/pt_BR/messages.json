@@ -466,5 +466,77 @@
   "showCategoryTabsHint": {
     "message": "Sem as abas, aparece a última categoria aberta.",
     "description": "Dica do switch de abas."
+  },
+  "settingsBackup": {
+    "message": "Backup",
+    "description": "Seção de exportar/importar."
+  },
+  "backupHint": {
+    "message": "Exporte favoritos e configurações para um arquivo JSON, ou restaure a partir de um. A imagem de fundo enviada não entra no backup.",
+    "description": "Explicação da seção de backup."
+  },
+  "exportBackup": {
+    "message": "Exportar",
+    "description": "Botão que baixa o backup."
+  },
+  "importBackup": {
+    "message": "Importar",
+    "description": "Botão que escolhe um backup."
+  },
+  "importConfirmTitle": {
+    "message": "Importar backup?",
+    "description": "Título da confirmação de importação."
+  },
+  "importSummary": {
+    "message": "O arquivo tem $CATEGORIES$ categoria(s) e $BOOKMARKS$ favorito(s).",
+    "description": "Resumo do backup.",
+    "placeholders": {
+      "categories": {
+        "content": "$1",
+        "example": "3"
+      },
+      "bookmarks": {
+        "content": "$2",
+        "example": "12"
+      }
+    }
+  },
+  "importExportedAt": {
+    "message": "Exportado em $DATE$.",
+    "description": "Data do backup.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "10/12/2026 14:30"
+      }
+    }
+  },
+  "importWarning": {
+    "message": "Seus favoritos e configurações atuais serão substituídos em todos os navegadores sincronizados.",
+    "description": "Aviso antes de importar."
+  },
+  "importConfirm": {
+    "message": "Substituir e importar",
+    "description": "Botão que confirma a importação."
+  },
+  "importDone": {
+    "message": "Backup importado.",
+    "description": "Aviso de sucesso."
+  },
+  "importInvalidJson": {
+    "message": "Não foi possível ler o arquivo: ele não é um JSON válido.",
+    "description": "Erro de importação."
+  },
+  "importNotBackup": {
+    "message": "Este arquivo não é um backup da Nova aba.",
+    "description": "Erro de importação."
+  },
+  "importNewerVersion": {
+    "message": "Este backup foi criado por uma versão mais nova da extensão. Atualize a extensão e tente de novo.",
+    "description": "Erro de importação."
+  },
+  "importTooLarge": {
+    "message": "O arquivo passa de 5 MB e não parece ser um backup da Nova aba.",
+    "description": "Erro de importação."
   }
 }

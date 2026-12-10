@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BackupSettings } from '@/features/backup/BackupSettings';
 import { WallpaperSettings } from '@/features/wallpaper/WallpaperSettings';
 import { Drawer } from '@/shared/components/Drawer';
 import { t } from '@/shared/i18n';
@@ -26,6 +27,7 @@ export function SettingsPanel() {
             <WallpaperSettings />
             <SearchSettings />
             <DisplaySettings />
+            <BackupSettings />
           </div>
         </Drawer>
       )}
