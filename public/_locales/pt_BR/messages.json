@@ -10,5 +10,27 @@
   "pageTitle": {
     "message": "Nova aba",
     "description": "Título da aba."
+  },
+  "searchLabel": {
+    "message": "Pesquisar na web",
+    "description": "Rótulo acessível do campo de pesquisa."
+  },
+  "searchPlaceholder": {
+    "message": "Pesquisar com $ENGINE$",
+    "description": "Texto de exemplo do campo de pesquisa.",
+    "placeholders": {
+      "engine": { "content": "$1", "example": "DuckDuckGo" }
+    }
+  },
+  "enginePickerLabel": {
+    "message": "Motor de pesquisa: $ENGINE$. Trocar motor",
+    "description": "Rótulo acessível do botão que troca o motor de pesquisa.",
+    "placeholders": {
+      "engine": { "content": "$1", "example": "DuckDuckGo" }
+    }
+  },
+  "engineListLabel": {
+    "message": "Motores de pesquisa",
+    "description": "Rótulo acessível da lista de motores."
   }
 }

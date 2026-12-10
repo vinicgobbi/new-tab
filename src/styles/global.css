@@ -1,37 +1,112 @@
 @import 'tailwindcss';
 
-/* Tema escuro controlado por data-theme (definido por boot.js e pelas configurações). */
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/*
+ * Tema escuro: data-theme="dark" explícito, ou tema "sistema" (sem data-theme="light")
+ * com o sistema operacional em modo escuro.
+ */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
 
 @theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+
   --color-dusk-petrol: #1e3b4d;
   --color-dusk-sage: #56705f;
   --color-dusk-ochre: #c9a36b;
   --color-on-wallpaper: #f4f6f2;
+
+  /* Superfícies de painéis (listas, diálogos); trocadas no tema escuro abaixo. */
+  --color-panel: #f3f5f4;
+  --color-panel-hover: #e2e8e6;
+  --color-panel-text: #142028;
+  --color-accent: #9a7135;
 }
 
-:root {
-  /* Fundo padrão "fim de tarde"; boot.js sobrescreve com o fundo salvo. */
-  --boot-background: linear-gradient(
-    172deg,
-    var(--color-dusk-petrol) 0%,
-    var(--color-dusk-sage) 62%,
-    var(--color-dusk-ochre) 100%
-  );
+@layer base {
+  :root {
+    /* Fundo padrão "fim de tarde"; boot.js sobrescreve com o fundo salvo. */
+    --boot-background: linear-gradient(
+      172deg,
+      var(--color-dusk-petrol) 0%,
+      var(--color-dusk-sage) 62%,
+      var(--color-dusk-ochre) 100%
+    );
+  }
+
+  :root[data-theme='dark'] {
+    --color-panel: #17232b;
+    --color-panel-hover: #24343e;
+    --color-panel-text: #e6ece9;
+    --color-accent: #e0bd84;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --color-panel: #17232b;
+      --color-panel-hover: #24343e;
+      --color-panel-text: #e6ece9;
+      --color-accent: #e0bd84;
+    }
+  }
+
+  html {
+    background: var(--color-dusk-petrol);
+    color: var(--color-on-wallpaper);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Foco visível sobre qualquer wallpaper: anel claro com contorno escuro. */
+  :focus-visible {
+    outline: 2px solid var(--color-on-wallpaper);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgb(0 0 0 / 0.55);
+  }
 }
 
-html {
-  background: var(--color-dusk-petrol);
-  color: var(--color-on-wallpaper);
+@layer components {
+  .wallpaper {
+    background: var(--boot-background);
+  }
+
+  /* Texto direto sobre o wallpaper: sombra curta garante contraste em fundos claros. */
+  .on-wallpaper {
+    color: var(--color-on-wallpaper);
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  }
+
+  .panel {
+    background: var(--color-panel);
+    color: var(--color-panel-text);
+    text-shadow: none;
+    border-radius: 0.875rem;
+    box-shadow:
+      0 0 0 1px rgb(8 20 28 / 0.08),
+      0 16px 40px -12px rgb(8 20 28 / 0.5);
+  }
+
+  .search-input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  /* O indicador de foco da pesquisa é o sublinhado do formulário (focus-within). */
+  .search-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 }
 
-.wallpaper {
-  background: var(--boot-background);
-}
-
-/* Foco visível sobre qualquer wallpaper: anel claro com contorno escuro. */
-:focus-visible {
-  outline: 2px solid var(--color-on-wallpaper);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgb(0 0 0 / 0.55);
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
 }

@@ -1,0 +1,145 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { t } from '@/shared/i18n';
+import { EngineIcon } from './EngineIcon';
+import { SEARCH_ENGINES, getEngine, type SearchEngineId } from './engines';
+
+interface EnginePickerProps {
+  value: SearchEngineId;
+  onChange: (id: SearchEngineId) => void;
+}
+
+/** Botão com o monograma do motor atual que abre uma lista (listbox) para trocar de motor. */
+export function EnginePicker({ value, onChange }: EnginePickerProps) {
+  const current = getEngine(value);
+  const currentIndex = SEARCH_ENGINES.findIndex((engine) => engine.id === value);
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(currentIndex);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const listId = useId();
+  const optionId = (index: number) => `${listId}-${index}`;
+
+  useEffect(() => {
+    if (open) listRef.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutside);
+    return () => document.removeEventListener('pointerdown', closeOnOutside);
+  }, [open]);
+
+  function openList() {
+    setActiveIndex(currentIndex);
+    setOpen(true);
+  }
+
+  function close({ restoreFocus }: { restoreFocus: boolean }) {
+    setOpen(false);
+    if (restoreFocus) buttonRef.current?.focus();
+  }
+
+  function choose(index: number) {
+    const engine = SEARCH_ENGINES[index];
+    setOpen(false);
+    if (engine) onChange(engine.id);
+  }
+
+  function onButtonKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      openList();
+    }
+  }
+
+  function onListKeyDown(event: KeyboardEvent<HTMLUListElement>) {
+    const last = SEARCH_ENGINES.length - 1;
+    const moves: Record<string, () => number> = {
+      ArrowDown: () => (activeIndex >= last ? 0 : activeIndex + 1),
+      ArrowUp: () => (activeIndex <= 0 ? last : activeIndex - 1),
+      Home: () => 0,
+      End: () => last,
+    };
+    const move = moves[event.key];
+    if (move) {
+      event.preventDefault();
+      setActiveIndex(move());
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      choose(activeIndex);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      close({ restoreFocus: true });
+    } else if (event.key === 'Tab') {
+      close({ restoreFocus: false });
+    }
+  }
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-label={t('enginePickerLabel', current.name)}
+        title={current.name}
+        onClick={() => (open ? close({ restoreFocus: false }) : openList())}
+        onKeyDown={onButtonKeyDown}
+        className="grid size-9 place-items-center rounded-full opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100"
+      >
+        <EngineIcon engine={current} />
+      </button>
+
+      {open && (
+        <ul
+          ref={listRef}
+          id={listId}
+          role="listbox"
+          tabIndex={-1}
+          aria-label={t('engineListLabel')}
+          aria-activedescendant={optionId(activeIndex)}
+          onKeyDown={onListKeyDown}
+          className="panel absolute top-full left-0 z-20 mt-2 w-56 origin-top-left py-1.5 outline-none motion-safe:animate-[panel-in_120ms_ease-out]"
+        >
+          {SEARCH_ENGINES.map((engine, index) => {
+            const selected = engine.id === value;
+            return (
+              <li
+                key={engine.id}
+                id={optionId(index)}
+                role="option"
+                aria-selected={selected}
+                onPointerMove={() => setActiveIndex(index)}
+                onClick={() => choose(index)}
+                className={`mx-1.5 flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-[0.9375rem] ${
+                  index === activeIndex ? 'bg-panel-hover' : ''
+                }`}
+              >
+                <EngineIcon engine={engine} />
+                <span className="flex-1">{engine.name}</span>
+                {selected && (
+                  <svg aria-hidden viewBox="0 0 16 16" className="size-4 text-accent">
+                    <path
+                      d="M3 8.5l3 3 7-7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
