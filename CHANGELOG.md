@@ -1,3 +1,23 @@
+## v0.3.0 (2026-12-10)
+
+### Correções
+
+- **ui**: mostra avisos acima de modais e corrige contraste do botão de perigo
+- **bookmarks**: detecta favicons ausentes e guarda cache local
+
+### Novidades
+
+- **backup**: adiciona exportação e importação em JSON
+- **settings**: adiciona tema, motor padrão e visibilidade ao painel
+- **wallpaper**: adiciona fundo com gradiente, cor, imagem enviada e URL
+- **settings**: grava configurações com debounce e valida cores e URLs
+- **bookmarks**: adiciona favoritos por categoria com reordenação
+- **storage**: adiciona armazenamento de favoritos e categorias
+
+### Refatoração
+
+- **ui**: extrai controle segmentado compartilhado
+
 ## v0.2.0 (2026-12-10)
 
 ### Novidades
