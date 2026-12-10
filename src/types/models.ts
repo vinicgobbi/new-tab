@@ -1,3 +1,7 @@
+// Derivados do array de configuração dos motores (fonte única).
+import type { SearchEngineId } from '@/features/search/engines';
+export type { SearchEngine, SearchEngineId } from '@/features/search/engines';
+
 export type ID = string; // crypto.randomUUID()
 
 export interface Category {
@@ -12,17 +16,6 @@ export interface Bookmark {
   title: string;
   url: string;
   createdAt: number;
-}
-
-export type SearchEngineId = 'google' | 'bing' | 'duckduckgo' | 'brave' | 'ecosia' | 'startpage';
-
-export interface SearchEngine {
-  id: SearchEngineId;
-  name: string;
-  /** SVG empacotado na extensão (sem requisição externa). */
-  icon: string;
-  /** URL com o marcador `{query}`, ex.: 'https://duckduckgo.com/?q={query}'. */
-  urlTemplate: string;
 }
 
 export type WallpaperSource =

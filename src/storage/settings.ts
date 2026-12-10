@@ -1,0 +1,137 @@
+import { DEFAULT_ENGINE_ID, isEngineId } from '@/features/search/engines';
+import type { Settings, WallpaperSettings, WallpaperSource } from '@/types/models';
+import { readSync, watchSync, writeSync } from './syncStore';
+
+const SYNC_KEY = 'settings';
+/** Espelho síncrono para a primeira renderização já sair com as configurações certas. */
+const MIRROR_KEY = 'newtab:settings';
+
+export const DEFAULT_SETTINGS: Settings = {
+  schemaVersion: 1,
+  theme: 'system',
+  searchEngine: DEFAULT_ENGINE_ID,
+  wallpaper: {
+    source: { type: 'gradient', from: '#1e3b4d', to: '#c9a36b', angle: 172 },
+    dim: 0.15,
+    blur: 0,
+  },
+  visibility: { search: true, bookmarks: true, categoryTabs: true },
+};
+
+type Listener = () => void;
+
+let snapshot: Settings = readMirror() ?? DEFAULT_SETTINGS;
+let started = false;
+const listeners = new Set<Listener>();
+
+/** Store de configurações no formato esperado por `useSyncExternalStore`. */
+export const settingsStore = {
+  getSnapshot: (): Settings => snapshot,
+
+  subscribe(listener: Listener): () => void {
+    listeners.add(listener);
+    start();
+    return () => listeners.delete(listener);
+  },
+
+  async update(recipe: (current: Settings) => Settings): Promise<void> {
+    const next = recipe(snapshot);
+    publish(next);
+    await writeSync(SYNC_KEY, next);
+  },
+};
+
+function start(): void {
+  if (started) return;
+  started = true;
+  void readSync(SYNC_KEY).then((raw) => {
+    if (raw !== undefined) publish(normalizeSettings(raw));
+  });
+  watchSync(SYNC_KEY, (raw) => publish(normalizeSettings(raw)));
+}
+
+function publish(next: Settings): void {
+  if (JSON.stringify(next) === JSON.stringify(snapshot)) return;
+  snapshot = next;
+  writeMirror(next);
+  listeners.forEach((listener) => listener());
+}
+
+function readMirror(): Settings | null {
+  try {
+    const raw = localStorage.getItem(MIRROR_KEY);
+    return raw ? normalizeSettings(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeMirror(settings: Settings): void {
+  try {
+    localStorage.setItem(MIRROR_KEY, JSON.stringify(settings));
+  } catch {
+    // Sem espaço: só perdemos a otimização da primeira renderização.
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Normalização: dados vindos do storage (ou de um backup) não são confiáveis.
+// Campos inválidos caem no padrão em vez de quebrar a página.
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const clamp = (value: unknown, min: number, max: number, fallback: number): number =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(max, Math.max(min, value))
+    : fallback;
+
+const isString = (value: unknown): value is string => typeof value === 'string' && value !== '';
+
+function normalizeWallpaperSource(raw: unknown): WallpaperSource {
+  const fallback = DEFAULT_SETTINGS.wallpaper.source;
+  if (!isRecord(raw)) return fallback;
+  switch (raw.type) {
+    case 'color':
+      return isString(raw.color) ? { type: 'color', color: raw.color } : fallback;
+    case 'gradient':
+      return isString(raw.from) && isString(raw.to)
+        ? { type: 'gradient', from: raw.from, to: raw.to, angle: clamp(raw.angle, 0, 360, 180) }
+        : fallback;
+    case 'url':
+      return isString(raw.url) ? { type: 'url', url: raw.url } : fallback;
+    case 'upload':
+      return isString(raw.imageId) ? { type: 'upload', imageId: raw.imageId } : fallback;
+    default:
+      return fallback;
+  }
+}
+
+function normalizeWallpaper(raw: unknown): WallpaperSettings {
+  const fallback = DEFAULT_SETTINGS.wallpaper;
+  if (!isRecord(raw)) return fallback;
+  return {
+    source: normalizeWallpaperSource(raw.source),
+    dim: clamp(raw.dim, 0, 0.8, fallback.dim),
+    blur: clamp(raw.blur, 0, 20, fallback.blur),
+  };
+}
+
+export function normalizeSettings(raw: unknown): Settings {
+  if (!isRecord(raw)) return DEFAULT_SETTINGS;
+  const visibility = isRecord(raw.visibility) ? raw.visibility : {};
+  const pickBool = (key: keyof Settings['visibility']): boolean =>
+    typeof visibility[key] === 'boolean' ? visibility[key] : DEFAULT_SETTINGS.visibility[key];
+
+  return {
+    schemaVersion: 1,
+    theme: raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : 'system',
+    searchEngine: isEngineId(raw.searchEngine) ? raw.searchEngine : DEFAULT_SETTINGS.searchEngine,
+    wallpaper: normalizeWallpaper(raw.wallpaper),
+    visibility: {
+      search: pickBool('search'),
+      bookmarks: pickBool('bookmarks'),
+      categoryTabs: pickBool('categoryTabs'),
+    },
+  };
+}
