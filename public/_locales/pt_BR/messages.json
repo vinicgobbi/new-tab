@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Nova aba",
+    "description": "Nome da extensão."
+  },
+  "extDescription": {
+    "message": "Nova aba minimalista com wallpaper, barra de pesquisa e favoritos por categoria.",
+    "description": "Descrição da extensão nas lojas e na página de extensões."
+  },
+  "pageTitle": {
+    "message": "Nova aba",
+    "description": "Título da aba."
+  }
+}

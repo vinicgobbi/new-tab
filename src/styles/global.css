@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+/* Tema escuro controlado por data-theme (definido por boot.js e pelas configurações). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --color-dusk-petrol: #1e3b4d;
+  --color-dusk-sage: #56705f;
+  --color-dusk-ochre: #c9a36b;
+  --color-on-wallpaper: #f4f6f2;
+}
+
+:root {
+  /* Fundo padrão "fim de tarde"; boot.js sobrescreve com o fundo salvo. */
+  --boot-background: linear-gradient(
+    172deg,
+    var(--color-dusk-petrol) 0%,
+    var(--color-dusk-sage) 62%,
+    var(--color-dusk-ochre) 100%
+  );
+}
+
+html {
+  background: var(--color-dusk-petrol);
+  color: var(--color-on-wallpaper);
+}
+
+.wallpaper {
+  background: var(--boot-background);
+}
+
+/* Foco visível sobre qualquer wallpaper: anel claro com contorno escuro. */
+:focus-visible {
+  outline: 2px solid var(--color-on-wallpaper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 0.55);
+}
