@@ -84,7 +84,7 @@ export function BookmarkGrid({ bookmarks, onReorder, onAdd, onEdit, onDelete }: 
           onClickCapture={(event) => {
             if (justDragged.current) event.preventDefault();
           }}
-          className="group/grid grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-x-2 gap-y-4"
+          className="group/grid flex flex-wrap justify-center gap-x-2 gap-y-4"
         >
           {bookmarks.map((bookmark) => (
             <BookmarkTile
@@ -95,12 +95,16 @@ export function BookmarkGrid({ bookmarks, onReorder, onAdd, onEdit, onDelete }: 
               onDelete={onDelete}
             />
           ))}
-          <li className="flex justify-center">
+          {/* Com favoritos, o "+" (só no hover) fica pendurado após o último sem
+              ocupar espaço, para não descentralizar a grade. */}
+          <li className={bookmarks.length ? 'relative -ms-2 w-0' : 'w-[5.75rem]'}>
             <button
               type="button"
               onClick={onAdd}
-              className={`on-wallpaper flex w-full flex-col items-center gap-2 rounded-xl p-2 text-[0.8125rem] transition-opacity focus-visible:opacity-100 ${
-                bookmarks.length ? 'opacity-0 group-hover/grid:opacity-100' : 'opacity-90'
+              className={`on-wallpaper flex w-[5.75rem] flex-col items-center gap-2 rounded-xl p-2 text-[0.8125rem] transition-opacity focus-visible:opacity-100 ${
+                bookmarks.length
+                  ? 'absolute top-0 left-2 opacity-0 group-hover/grid:opacity-100'
+                  : 'opacity-90'
               }`}
             >
               <span
@@ -147,7 +151,7 @@ function BookmarkTile({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`group relative ${isDragging ? 'z-10' : ''} ${fresh ? 'enter-pop' : ''}`}
+      className={`group relative w-[5.75rem] ${isDragging ? 'z-10' : ''} ${fresh ? 'enter-pop' : ''}`}
     >
       <a
         ref={setActivatorNodeRef}
