@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Nunca rodar dois releases em paralelo (tags/versões concorrentes).
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Evita loop: o commit de bump criado por este workflow é ignorado.
+    if: ${{ !startsWith(github.event.head_commit.message, 'bump:') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          # Com branch protection na main, configure o secret RELEASE_TOKEN (ver README).
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Instalar Commitizen
+        run: pip install commitizen==4.20.1
+
+      - name: Configurar autor do commit de bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump de versão e CHANGELOG
+        id: bump
+        run: |
+          previous="$(cz version --project)"
+          # 21 = NoneIncrementExit (só docs/chore etc.), 3 = NoCommitsFoundError: encerram sem erro.
+          cz --no-raise 3,21 bump --yes
+          current="$(cz version --project)"
+          # Notas da release: só a seção desta versão no CHANGELOG (sem o título "## vX.Y.Z").
+          awk -v h="## v${current} " 'index($0, h) == 1 {f = 1; next} /^## / {f = 0} f' \
+            CHANGELOG.md > release-notes.md
+          if [ "$previous" = "$current" ]; then
+            echo "Nenhum commit justifica nova versão; encerrando sem release."
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nova versão: $current"
+            echo "bumped=true" >> "$GITHUB_OUTPUT"
+            echo "version=$current" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup pnpm
+        if: steps.bump.outputs.bumped == 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        if: steps.bump.outputs.bumped == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Instalar dependências
+        if: steps.bump.outputs.bumped == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build e zip (Chrome e Firefox)
+        if: steps.bump.outputs.bumped == 'true'
+        run: pnpm zip:all
+
+      - name: Conferir versão (package.json = manifests = tag)
+        if: steps.bump.outputs.bumped == 'true'
+        run: pnpm verify-version "v${{ steps.bump.outputs.version }}"
+
+      - name: Push do commit de bump e da tag
+        if: steps.bump.outputs.bumped == 'true'
+        run: git push --atomic origin "HEAD:${GITHUB_REF_NAME}" "v${{ steps.bump.outputs.version }}"
+
+      - name: Criar GitHub Release
+        if: steps.bump.outputs.bumped == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          gh release create "v${VERSION}" \
+            --title "v${VERSION}" \
+            --notes-file release-notes.md \
+            ".output/new-tab-${VERSION}-chrome.zip" \
+            ".output/new-tab-${VERSION}-firefox.zip"
