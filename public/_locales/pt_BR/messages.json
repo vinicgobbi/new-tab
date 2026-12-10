@@ -25,6 +25,18 @@
       }
     }
   },
+  "searchSubmit": {
+    "message": "Pesquisar",
+    "description": "Rótulo do botão (lupa) que envia a pesquisa."
+  },
+  "searchClear": {
+    "message": "Limpar pesquisa",
+    "description": "Rótulo do botão × que apaga o texto digitado."
+  },
+  "searchShortcutHint": {
+    "message": "Pressione / para pesquisar",
+    "description": "Dica do atalho de teclado que foca a pesquisa."
+  },
   "enginePickerLabel": {
     "message": "Motor de pesquisa: $ENGINE$. Trocar motor",
     "description": "Rótulo acessível do botão que troca o motor de pesquisa.",
