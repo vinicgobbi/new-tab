@@ -1,3 +1,11 @@
+## v0.4.0 (2026-12-10)
+
+### Novidades
+
+- **wallpaper**: faz cross-fade ao trocar de fundo
+- **bookmarks**: anima troca de categoria, reordenação e novos favoritos
+- **ui**: anima abertura da página, diálogos, gaveta e menus
+
 ## v0.3.0 (2026-12-10)
 
 ### Correções
