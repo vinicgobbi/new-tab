@@ -62,7 +62,9 @@
   }
 
   html {
-    background: var(--color-dusk-petrol);
+    min-height: 100%;
+    /* Mesmo fundo do wallpaper: é o que aparece antes do React montar. */
+    background: var(--boot-background);
     color: var(--color-on-wallpaper);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -77,14 +79,40 @@
 }
 
 @layer components {
-  .wallpaper {
-    background: var(--boot-background);
+  /*
+   * Véu radial atrás da área de conteúdo: garante contraste do texto branco mesmo em
+   * wallpapers claros, sem escurecer a tela toda.
+   */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      ellipse 52rem 30rem at 50% calc(30vh + 6rem),
+      rgb(0 0 0 / 0.26),
+      transparent 75%
+    );
+    pointer-events: none;
+  }
+
+  /* Camada escura única (antes e depois do React): opacidade em --boot-dim. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #000;
+    opacity: var(--boot-dim, 0.15);
+    pointer-events: none;
   }
 
   /* Texto direto sobre o wallpaper: sombra curta garante contraste em fundos claros. */
   .on-wallpaper {
     color: var(--color-on-wallpaper);
-    text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+    text-shadow:
+      0 1px 2px rgb(0 0 0 / 0.45),
+      0 0 14px rgb(0 0 0 / 0.3);
   }
 
   .panel {
@@ -99,6 +127,11 @@
 
   .dialog::backdrop {
     background: rgb(8 16 22 / 0.5);
+  }
+
+  /* Backdrop leve: o wallpaper continua visível enquanto é ajustado. */
+  .drawer::backdrop {
+    background: rgb(8 16 22 / 0.15);
   }
 
   .search-input::-webkit-search-cancel-button {
@@ -116,5 +149,12 @@
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
   }
 }

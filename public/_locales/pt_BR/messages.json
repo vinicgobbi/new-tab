@@ -278,5 +278,141 @@
   "errorSave": {
     "message": "Não foi possível salvar a alteração. Tente de novo.",
     "description": "Erro genérico de gravação."
+  },
+  "close": {
+    "message": "Fechar",
+    "description": "Botão de fechar painel."
+  },
+  "apply": {
+    "message": "Aplicar",
+    "description": "Botão."
+  },
+  "settingsOpen": {
+    "message": "Abrir configurações",
+    "description": "Botão de engrenagem."
+  },
+  "settingsTitle": {
+    "message": "Configurações",
+    "description": "Título do painel de configurações."
+  },
+  "wallpaperTitle": {
+    "message": "Fundo",
+    "description": "Título da seção de wallpaper."
+  },
+  "wallpaperType": {
+    "message": "Tipo de fundo",
+    "description": "Rótulo do seletor de tipo de wallpaper."
+  },
+  "wallpaperGradient": {
+    "message": "Gradiente",
+    "description": "Tipo de wallpaper."
+  },
+  "wallpaperColor": {
+    "message": "Cor",
+    "description": "Tipo de wallpaper."
+  },
+  "wallpaperUpload": {
+    "message": "Imagem",
+    "description": "Tipo de wallpaper: imagem enviada."
+  },
+  "wallpaperUrl": {
+    "message": "URL",
+    "description": "Tipo de wallpaper: imagem de um endereço."
+  },
+  "wallpaperPresets": {
+    "message": "Sugestões",
+    "description": "Rótulo do grupo de cores/gradientes prontos."
+  },
+  "wallpaperCustomColor": {
+    "message": "Outra cor",
+    "description": "Seletor de cor livre."
+  },
+  "wallpaperDim": {
+    "message": "Escurecer",
+    "description": "Slider de escurecimento do fundo."
+  },
+  "wallpaperBlur": {
+    "message": "Desfocar",
+    "description": "Slider de desfoque do fundo."
+  },
+  "gradientFrom": {
+    "message": "Início",
+    "description": "Primeira cor do gradiente."
+  },
+  "gradientVia": {
+    "message": "Meio",
+    "description": "Cor do meio do gradiente."
+  },
+  "gradientTo": {
+    "message": "Fim",
+    "description": "Última cor do gradiente."
+  },
+  "gradientAngle": {
+    "message": "Ângulo",
+    "description": "Ângulo do gradiente."
+  },
+  "presetDusk": {
+    "message": "Fim de tarde",
+    "description": "Nome de gradiente pronto."
+  },
+  "presetNight": {
+    "message": "Madrugada",
+    "description": "Nome de gradiente pronto."
+  },
+  "presetFog": {
+    "message": "Neblina",
+    "description": "Nome de gradiente pronto."
+  },
+  "presetForest": {
+    "message": "Mata",
+    "description": "Nome de gradiente pronto."
+  },
+  "presetEmber": {
+    "message": "Brasa",
+    "description": "Nome de gradiente pronto."
+  },
+  "uploadChoose": {
+    "message": "Escolher imagem",
+    "description": "Botão de enviar imagem."
+  },
+  "uploadWorking": {
+    "message": "Preparando imagem…",
+    "description": "Estado durante o processamento da imagem."
+  },
+  "uploadHint": {
+    "message": "A imagem fica só neste navegador e não é sincronizada.",
+    "description": "Dica abaixo do botão de envio."
+  },
+  "uploadCurrent": {
+    "message": "Imagem de fundo atual",
+    "description": "Texto alternativo da prévia."
+  },
+  "uploadMissingHere": {
+    "message": "A imagem de fundo foi enviada em outro dispositivo e não está neste navegador. Escolha uma imagem para usar aqui.",
+    "description": "Aviso quando a imagem sincronizada não existe localmente."
+  },
+  "uploadTooLarge": {
+    "message": "A imagem passa de 30 MB. Escolha um arquivo menor.",
+    "description": "Erro de tamanho."
+  },
+  "uploadUnsupported": {
+    "message": "Este formato de imagem não é suportado pelo navegador. Use JPEG, PNG ou WebP.",
+    "description": "Erro de formato."
+  },
+  "uploadFailed": {
+    "message": "Não foi possível salvar a imagem. Tente de novo.",
+    "description": "Erro genérico de envio."
+  },
+  "urlLabel": {
+    "message": "Endereço da imagem",
+    "description": "Campo de URL do wallpaper."
+  },
+  "urlHint": {
+    "message": "A imagem é carregada desse endereço a cada nova aba.",
+    "description": "Dica do campo de URL."
+  },
+  "urlInvalid": {
+    "message": "Digite um endereço que comece com https:// ou http://.",
+    "description": "Erro de validação."
   }
 }
