@@ -1,0 +1,75 @@
+# Nova aba
+
+Extensão para Chrome e Firefox que substitui a página de nova aba por uma tela minimalista com
+wallpaper, barra de pesquisa e favoritos organizados por categoria. Todos os dados ficam no
+navegador: sem servidor, analytics ou rastreamento.
+
+## Permissões
+
+| Permissão | Motivo                                                                                        |
+| --------- | --------------------------------------------------------------------------------------------- |
+| `storage` | Guardar configurações e favoritos (`storage.sync`) e o estado da interface (`storage.local`). |
+
+A substituição da nova aba (`chrome_url_overrides`) e o IndexedDB, usado para as imagens de
+wallpaper enviadas, não exigem permissão. As únicas requisições externas são os favicons
+(`icons.duckduckgo.com`), a pesquisa e, se você escolher, o wallpaper por URL.
+
+## Desenvolvimento
+
+Requisitos: Node 24+ e pnpm (versão fixada em `packageManager` no `package.json`).
+
+```sh
+pnpm install
+pnpm dev            # Chrome com recarga automática
+pnpm dev:firefox    # Firefox com recarga automática
+```
+
+| Script                                                 | O que faz                                                             |
+| ------------------------------------------------------ | --------------------------------------------------------------------- |
+| `pnpm build` / `pnpm build:firefox` / `pnpm build:all` | Build de produção em `.output/<navegador>-mv3`                        |
+| `pnpm zip:all`                                         | Gera os `.zip` de Chrome e Firefox em `.output/`                      |
+| `pnpm lint` · `pnpm compile` · `pnpm format:check`     | ESLint, type-check e Prettier                                         |
+| `pnpm verify-version [vX.Y.Z]`                         | Confere se `package.json`, manifests gerados e tag têm a mesma versão |
+
+### Carregar a extensão descompactada
+
+- **Chrome:** `chrome://extensions` → ative o _Modo do desenvolvedor_ → _Carregar sem compactação_
+  → selecione `.output/chrome-mv3`.
+- **Firefox:** `about:debugging#/runtime/this-firefox` → _Carregar extensão temporária_ → selecione
+  `.output/firefox-mv3/manifest.json`. A extensão temporária some quando o Firefox fecha.
+
+## Branches e commits
+
+- `development`: branch de trabalho; push e PR rodam o CI (lint, type-check e build dos dois
+  navegadores).
+- `main`: só código estável. **Todo push na `main` pode gerar uma release.**
+- Os commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/).
+  O Commitizen calcula a versão a partir deles.
+
+## Versionamento e release
+
+A versão vive só no `package.json` (`version_provider = "npm"` no `.cz.toml`). O manifest é
+gerado a partir dele pelo WXT, e o workflow confere que `package.json`, manifests e tag são iguais.
+As versões são sempre numéricas (`X.Y.Z`), porque o Chrome rejeita sufixos.
+
+A cada push na `main`, o workflow [`release.yml`](.github/workflows/release.yml):
+
+1. ignora commits que começam com `bump:`, para não entrar em loop;
+2. roda `cz bump --yes`. Se nenhum commit justificar uma versão nova (só `docs:`, `chore:` etc.),
+   encerra sem erro e sem release;
+3. faz o build e gera os `.zip` de Chrome e Firefox;
+4. dá push do commit de bump e da tag `vX.Y.Z`;
+5. cria a GitHub Release com o trecho do CHANGELOG e os dois `.zip`.
+
+Enquanto a versão estiver em `0.x`, `feat:` sobe o minor e `fix:` sobe o patch.
+
+### Branch protection na `main`
+
+O `GITHUB_TOKEN` padrão não consegue dar push numa branch protegida. Nesse caso:
+
+1. Crie um _fine-grained personal access token_ com acesso só a este repositório e a permissão
+   **Contents: Read and write**. Se a proteção exigir, libere esse usuário para fazer bypass.
+2. Salve o token como secret `RELEASE_TOKEN` em _Settings → Secrets and variables → Actions_.
+
+O workflow usa `RELEASE_TOKEN` quando ele existe e cai para o `GITHUB_TOKEN` quando não existe.
+Um push feito com PAT dispara workflows, mas o commit `bump:` é ignorado pelo filtro do passo 1.
