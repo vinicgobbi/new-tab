@@ -11,9 +11,11 @@ export interface BootCache {
   background?: string;
 }
 
-export function writeBootCache(cache: BootCache): void {
+/** Mescla os campos informados com o cache atual; `undefined` remove o campo. */
+export function writeBootCache(patch: BootCache): void {
   try {
-    localStorage.setItem(BOOT_CACHE_KEY, JSON.stringify(cache));
+    const current = JSON.parse(localStorage.getItem(BOOT_CACHE_KEY) ?? '{}') as BootCache;
+    localStorage.setItem(BOOT_CACHE_KEY, JSON.stringify({ ...current, ...patch }));
   } catch {
     // Sem espaço ou localStorage indisponível: só perdemos a otimização.
   }
