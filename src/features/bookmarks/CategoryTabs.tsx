@@ -94,7 +94,8 @@ export function CategoryTabs(props: CategoryTabsProps) {
   }
 
   return (
-    <div className="group/tabs flex flex-wrap items-center gap-1">
+    // Centralizadas pelas abas; os botões de hover ficam pendurados à direita, fora da conta.
+    <div className="group/tabs relative mx-auto w-fit max-w-full">
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -111,7 +112,7 @@ export function CategoryTabs(props: CategoryTabsProps) {
             role="tablist"
             aria-label={t('categoriesLabel')}
             onKeyDown={onKeyDown}
-            className="relative isolate flex flex-wrap items-center gap-1"
+            className="relative isolate flex flex-wrap items-center justify-center gap-1"
           >
             <span
               ref={indicatorRef}
@@ -133,7 +134,7 @@ export function CategoryTabs(props: CategoryTabsProps) {
         </SortableContext>
       </DndContext>
 
-      <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/tabs:opacity-100 focus-within:opacity-100">
+      <div className="absolute top-0 left-full ms-1 flex h-8 items-center gap-0.5 opacity-0 transition-opacity group-hover/tabs:opacity-100 focus-within:opacity-100">
         {active && (
           <Menu
             label={t('categoryMenu', active.name)}

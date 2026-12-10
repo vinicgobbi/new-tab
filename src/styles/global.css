@@ -263,11 +263,42 @@
     animation-delay: 70ms;
   }
 
+  /*
+   * Pesquisa em "vidro fosco": desfoca o wallpaper por trás. O tom é escuro para o
+   * texto branco manter contraste mesmo sobre fundos claros.
+   */
+  .search-glass {
+    background-color: rgb(14 24 30 / 0.28);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 12px 32px -12px rgb(0 0 0 / 0.45);
+    backdrop-filter: blur(20px) saturate(1.4);
+    transition:
+      background-color 200ms,
+      border-color 200ms,
+      box-shadow 200ms;
+  }
+
+  .search-glass:hover {
+    background-color: rgb(14 24 30 / 0.34);
+  }
+
+  /* Indicador de foco da pesquisa: borda mais clara e um halo suave. */
+  .search-glass:focus-within {
+    background-color: rgb(14 24 30 / 0.42);
+    border-color: rgb(255 255 255 / 0.4);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 0 0 4px rgb(255 255 255 / 0.1),
+      0 16px 40px -14px rgb(0 0 0 / 0.55);
+  }
+
   .search-input::-webkit-search-cancel-button {
     appearance: none;
   }
 
-  /* O indicador de foco da pesquisa é o sublinhado do formulário (focus-within). */
+  /* O indicador de foco da pesquisa é a própria pílula (.search-glass:focus-within). */
   .search-input:focus-visible {
     outline: none;
     box-shadow: none;

@@ -96,13 +96,27 @@ export function EnginePicker({ value, onChange }: EnginePickerProps) {
         title={current.name}
         onClick={() => (open ? close({ restoreFocus: false }) : openList())}
         onKeyDown={onButtonKeyDown}
-        className="grid size-9 place-items-center rounded-full opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100"
+        className="hover:bg-on-wallpaper/12 aria-expanded:bg-on-wallpaper/12 flex h-10 shrink-0 items-center gap-1 rounded-full ps-2 pe-1.5 transition-colors"
       >
         <EngineIcon
           key={current.id}
           engine={current}
           className={shownEngine.changed ? 'enter-pop' : ''}
         />
+        <svg
+          aria-hidden
+          viewBox="0 0 12 12"
+          className="size-3 opacity-70 transition-transform duration-200 in-aria-expanded:rotate-180"
+        >
+          <path
+            d="M3 4.5 6 7.5 9 4.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </button>
 
       {mounted && (
@@ -116,7 +130,7 @@ export function EnginePicker({ value, onChange }: EnginePickerProps) {
           aria-label={t('engineListLabel')}
           aria-activedescendant={optionId(activeIndex)}
           onKeyDown={onListKeyDown}
-          className="panel popover absolute top-full left-0 z-20 mt-2 w-56 origin-top-left py-1.5 outline-none"
+          className="panel popover absolute top-full left-0 z-20 mt-3 w-56 origin-top-left py-1.5 outline-none"
         >
           {SEARCH_ENGINES.map((engine, index) => {
             const selected = engine.id === value;

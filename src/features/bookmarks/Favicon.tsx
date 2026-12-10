@@ -1,5 +1,5 @@
 import { hostnameOf } from '@/storage/bookmarks';
-import { useFavicon } from './useFavicon';
+import { useFavicon } from '@/shared/useFavicon';
 
 /** Favicon sobre uma placa clara; sem ícone disponível, mostra a inicial do site. */
 export function Favicon({ url, title }: { url: string; title: string }) {

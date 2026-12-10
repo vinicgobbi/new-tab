@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { getCachedFavicon, isFresh, setCachedFavicon } from '@/storage/faviconCache';
 
-/** Serviço de favicons do DuckDuckGo: única requisição externa além da pesquisa. */
+/** Serviço de favicons do DuckDuckGo (favoritos e motores): única requisição externa além da pesquisa. */
 const faviconServiceUrl = (hostname: string) => `https://icons.duckduckgo.com/ip3/${hostname}.ico`;
 const MAX_SIZE = 64;
 

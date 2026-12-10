@@ -1,3 +1,4 @@
+import { useFavicon } from '@/shared/useFavicon';
 import type { SearchEngine } from './engines';
 
 interface EngineIconProps {
@@ -5,8 +6,25 @@ interface EngineIconProps {
   className?: string;
 }
 
-/** Monograma do motor, desenhado localmente. */
+/**
+ * Ícone do motor (favicon do site, em cache local). Enquanto ele carrega, ou se
+ * faltar (offline na primeira vez), mostra o monograma colorido desenhado localmente.
+ */
 export function EngineIcon({ engine, className = '' }: EngineIconProps) {
+  const favicon = useFavicon(engine.site);
+
+  if (favicon) {
+    return (
+      <img
+        aria-hidden
+        alt=""
+        src={favicon}
+        draggable={false}
+        className={`size-6 shrink-0 rounded-md object-contain ${className}`}
+      />
+    );
+  }
+
   return (
     <span
       aria-hidden
