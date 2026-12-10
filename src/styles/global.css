@@ -125,6 +125,43 @@
       0 16px 40px -12px rgb(8 20 28 / 0.5);
   }
 
+  /* Dentro de painéis o anel branco some no tema claro: usa a cor do texto do painel. */
+  .panel :focus-visible {
+    outline-color: var(--color-panel-text);
+    box-shadow: none;
+  }
+
+  /* Switch: o pino é um radial-gradient (o Firefox não desenha ::before em <input>). */
+  .switch {
+    appearance: none;
+    width: 2.375rem;
+    height: 1.375rem;
+    border-radius: 999px;
+    cursor: pointer;
+    background: var(--color-panel-border)
+      radial-gradient(circle, #fff 0 0.5rem, transparent 0.5625rem) no-repeat left center / 1.375rem
+      1.375rem;
+    transition:
+      background-position 150ms,
+      background-color 150ms;
+  }
+
+  .switch:checked {
+    background-color: var(--color-panel-text);
+    background-image: radial-gradient(circle, var(--color-panel) 0 0.5rem, transparent 0.5625rem);
+    background-position: right center;
+  }
+
+  .switch:disabled {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch {
+      transition: none;
+    }
+  }
+
   .dialog::backdrop {
     background: rgb(8 16 22 / 0.5);
   }

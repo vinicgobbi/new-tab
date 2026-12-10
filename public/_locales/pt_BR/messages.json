@@ -414,5 +414,57 @@
   "urlInvalid": {
     "message": "Digite um endereço que comece com https:// ou http://.",
     "description": "Erro de validação."
+  },
+  "settingsAppearance": {
+    "message": "Aparência",
+    "description": "Seção do painel de configurações."
+  },
+  "themeLabel": {
+    "message": "Tema",
+    "description": "Rótulo do seletor de tema."
+  },
+  "themeSystem": {
+    "message": "Sistema",
+    "description": "Tema que segue o sistema operacional."
+  },
+  "themeLight": {
+    "message": "Claro",
+    "description": "Tema claro."
+  },
+  "themeDark": {
+    "message": "Escuro",
+    "description": "Tema escuro."
+  },
+  "themeHint": {
+    "message": "O tema vale para painéis e menus; o fundo segue a configuração abaixo.",
+    "description": "Dica do seletor de tema."
+  },
+  "settingsSearch": {
+    "message": "Pesquisa",
+    "description": "Seção do painel de configurações."
+  },
+  "defaultEngine": {
+    "message": "Motor padrão",
+    "description": "Rótulo da escolha de motor de pesquisa."
+  },
+  "settingsDisplay": {
+    "message": "Mostrar na tela",
+    "description": "Seção de visibilidade dos elementos."
+  },
+  "showSearch": {
+    "message": "Barra de pesquisa",
+    "description": "Switch de visibilidade."
+  },
+  "showBookmarks": {
+    "message": "Favoritos",
+    "description": "Switch de visibilidade."
+  },
+  "showCategoryTabs": {
+    "message": "Abas de categorias",
+    "description": "Switch de visibilidade."
+  },
+  "showCategoryTabsHint": {
+    "message": "Sem as abas, aparece a última categoria aberta.",
+    "description": "Dica do switch de abas."
   }
 }

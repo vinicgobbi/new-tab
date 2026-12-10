@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { WallpaperSettings } from '@/features/wallpaper/WallpaperSettings';
 import { Drawer } from '@/shared/components/Drawer';
 import { t } from '@/shared/i18n';
+import { AppearanceSettings, DisplaySettings, SearchSettings } from './GeneralSettings';
 
 /** Engrenagem discreta no canto; abre o painel de configurações. */
 export function SettingsPanel() {
@@ -20,8 +21,11 @@ export function SettingsPanel() {
       </button>
       {open && (
         <Drawer title={t('settingsTitle')} onClose={() => setOpen(false)}>
-          <div className="flex flex-col gap-8">
+          <div className="divide-panel-border flex flex-col divide-y [&>*]:py-6 [&>*:first-child]:pt-2">
+            <AppearanceSettings />
             <WallpaperSettings />
+            <SearchSettings />
+            <DisplaySettings />
           </div>
         </Drawer>
       )}
