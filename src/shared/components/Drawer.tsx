@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { t } from '@/shared/i18n';
 import { Notices } from '@/shared/notices';
+import { useClosing } from '@/shared/presence';
 
 interface DrawerProps {
   title: string;
@@ -15,6 +16,7 @@ interface DrawerProps {
 export function Drawer({ title, onClose, children }: DrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const closing = useClosing();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -31,6 +33,9 @@ export function Drawer({ title, onClose, children }: DrawerProps) {
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      // Durante a animação de saída o diálogo continua aberto, mas não reage.
+      data-closing={closing || undefined}
+      inert={closing}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -38,7 +43,7 @@ export function Drawer({ title, onClose, children }: DrawerProps) {
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className="panel drawer m-0 ms-auto h-dvh max-h-none w-[min(23rem,100vw)] rounded-none rounded-s-2xl p-0 motion-safe:animate-[drawer-in_180ms_ease-out]"
+      className="panel drawer m-0 ms-auto h-dvh max-h-none w-[min(23rem,100vw)] rounded-none rounded-s-2xl p-0"
     >
       <div className="flex h-full flex-col">
         <header className="flex items-center justify-between px-6 pt-5 pb-3">

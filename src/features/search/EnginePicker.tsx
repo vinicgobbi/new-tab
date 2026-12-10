@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { t } from '@/shared/i18n';
+import { usePresence } from '@/shared/presence';
 import { EngineIcon } from './EngineIcon';
 import { SEARCH_ENGINES, getEngine, type SearchEngineId } from './engines';
 
@@ -13,12 +14,16 @@ export function EnginePicker({ value, onChange }: EnginePickerProps) {
   const current = getEngine(value);
   const currentIndex = SEARCH_ENGINES.findIndex((engine) => engine.id === value);
   const [open, setOpen] = useState(false);
+  const { value: mounted, closing } = usePresence(open);
   const [activeIndex, setActiveIndex] = useState(currentIndex);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
+  // O monograma "salta" ao trocar de motor (não na abertura da página).
+  const [shownEngine, setShownEngine] = useState({ id: value, changed: false });
+  if (shownEngine.id !== value) setShownEngine({ id: value, changed: true });
 
   useEffect(() => {
     if (open) listRef.current?.focus();
@@ -93,19 +98,25 @@ export function EnginePicker({ value, onChange }: EnginePickerProps) {
         onKeyDown={onButtonKeyDown}
         className="grid size-9 place-items-center rounded-full opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100"
       >
-        <EngineIcon engine={current} />
+        <EngineIcon
+          key={current.id}
+          engine={current}
+          className={shownEngine.changed ? 'enter-pop' : ''}
+        />
       </button>
 
-      {open && (
+      {mounted && (
         <ul
           ref={listRef}
+          data-closing={closing || undefined}
+          inert={closing}
           id={listId}
           role="listbox"
           tabIndex={-1}
           aria-label={t('engineListLabel')}
           aria-activedescendant={optionId(activeIndex)}
           onKeyDown={onListKeyDown}
-          className="panel absolute top-full left-0 z-20 mt-2 w-56 origin-top-left py-1.5 outline-none motion-safe:animate-[panel-in_120ms_ease-out]"
+          className="panel popover absolute top-full left-0 z-20 mt-2 w-56 origin-top-left py-1.5 outline-none"
         >
           {SEARCH_ENGINES.map((engine, index) => {
             const selected = engine.id === value;

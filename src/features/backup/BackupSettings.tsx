@@ -1,6 +1,7 @@
 import { useId, useState, type ChangeEvent } from 'react';
 import { SettingsSection } from '@/features/settings/GeneralSettings';
 import { Button, Dialog } from '@/shared/components/Dialog';
+import { Closing, usePresence } from '@/shared/presence';
 import { formatDateTime, t, type MessageKey } from '@/shared/i18n';
 import { notify, notifySaveError } from '@/shared/notices';
 import {
@@ -21,6 +22,7 @@ const ERROR_MESSAGES: Record<BackupError['code'], MessageKey> = {
 export function BackupSettings() {
   const [pending, setPending] = useState<ParsedBackup | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { value: shown, closing } = usePresence(pending);
   const inputId = useId();
   const statusId = useId();
 
@@ -73,31 +75,33 @@ export function BackupSettings() {
         {error}
       </p>
 
-      {pending && (
-        <Dialog
-          title={t('importConfirmTitle')}
-          onClose={() => setPending(null)}
-          onSubmit={() => void confirmImport()}
-          actions={
-            <>
-              <Button onClick={() => setPending(null)}>{t('cancel')}</Button>
-              <Button type="submit" variant="danger" autoFocus>
-                {t('importConfirm')}
-              </Button>
-            </>
-          }
-        >
-          <p className="text-[0.9375rem]">
-            {t('importSummary', [
-              String(pending.counts.categories),
-              String(pending.counts.bookmarks),
-            ])}
-            {pending.exportedAt && (
-              <> {t('importExportedAt', formatDateTime(new Date(pending.exportedAt)))}</>
-            )}
-          </p>
-          <p className="text-[0.9375rem]">{t('importWarning')}</p>
-        </Dialog>
+      {shown && (
+        <Closing value={closing}>
+          <Dialog
+            title={t('importConfirmTitle')}
+            onClose={() => setPending(null)}
+            onSubmit={() => void confirmImport()}
+            actions={
+              <>
+                <Button onClick={() => setPending(null)}>{t('cancel')}</Button>
+                <Button type="submit" variant="danger" autoFocus>
+                  {t('importConfirm')}
+                </Button>
+              </>
+            }
+          >
+            <p className="text-[0.9375rem]">
+              {t('importSummary', [
+                String(shown.counts.categories),
+                String(shown.counts.bookmarks),
+              ])}
+              {shown.exportedAt && (
+                <> {t('importExportedAt', formatDateTime(new Date(shown.exportedAt)))}</>
+              )}
+            </p>
+            <p className="text-[0.9375rem]">{t('importWarning')}</p>
+          </Dialog>
+        </Closing>
       )}
     </SettingsSection>
   );

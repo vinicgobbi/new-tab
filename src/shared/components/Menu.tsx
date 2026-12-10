@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { usePresence } from '@/shared/presence';
 
 export interface MenuItem {
   label: string;
@@ -19,6 +20,7 @@ interface MenuProps {
 /** Botão "⋯" que abre um menu (role=menu) com navegação por setas, Enter e Esc. */
 export function Menu({ label, items, buttonClassName = '', align = 'right', children }: MenuProps) {
   const [open, setOpen] = useState(false);
+  const { value: mounted, closing } = usePresence(open);
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -93,13 +95,15 @@ export function Menu({ label, items, buttonClassName = '', align = 'right', chil
       >
         {children ?? <DotsIcon />}
       </button>
-      {open && (
+      {mounted && (
         <div
           id={menuId}
+          data-closing={closing || undefined}
+          inert={closing}
           role="menu"
           aria-label={label}
           onKeyDown={onMenuKeyDown}
-          className={`panel absolute top-full z-30 mt-1.5 w-48 py-1.5 motion-safe:animate-[panel-in_120ms_ease-out] ${
+          className={`panel popover absolute top-full z-30 mt-1.5 w-48 py-1.5 ${
             align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
           }`}
         >

@@ -62,9 +62,7 @@ export function Notices() {
       className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4"
     >
       {isTop && current && (
-        <p className="panel pointer-events-auto max-w-md px-4 py-2.5 text-sm motion-safe:animate-[panel-in_140ms_ease-out]">
-          {current}
-        </p>
+        <p className="panel popover pointer-events-auto max-w-md px-4 py-2.5 text-sm">{current}</p>
       )}
     </div>
   );
