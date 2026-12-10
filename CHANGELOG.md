@@ -1,3 +1,15 @@
+## v0.5.0 (2026-12-10)
+
+### Novidades
+
+- **search**: reformula a barra de pesquisa em vidro fosco
+- **search**: mostra o ícone real de cada motor
+- **bookmarks**: centraliza categorias e favoritos
+
+### Refatoração
+
+- **ui**: move useFavicon para shared
+
 ## v0.4.0 (2026-12-10)
 
 ### Novidades
