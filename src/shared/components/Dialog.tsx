@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from 'react';
+import { Notices } from '@/shared/notices';
 
 interface DialogProps {
   title: string;
@@ -54,6 +55,7 @@ export function Dialog({ title, onClose, onSubmit, children, actions }: DialogPr
         <div className="flex flex-col gap-4">{children}</div>
         <div className="flex justify-end gap-2">{actions}</div>
       </form>
+      <Notices />
     </dialog>
   );
 }
@@ -96,7 +98,8 @@ type ButtonVariant = 'primary' | 'secondary' | 'danger';
 const buttonStyles: Record<ButtonVariant, string> = {
   primary: 'bg-panel-text text-panel hover:opacity-90',
   secondary: 'hover:bg-panel-hover',
-  danger: 'bg-danger text-white hover:opacity-90',
+  // Texto na cor do painel: contraste bom tanto no vermelho escuro (claro) quanto no claro (escuro).
+  danger: 'bg-danger text-panel hover:opacity-90',
 };
 
 export function Button({

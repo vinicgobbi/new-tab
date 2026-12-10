@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { t } from '@/shared/i18n';
+import { Notices } from '@/shared/notices';
 
 interface DrawerProps {
   title: string;
@@ -63,6 +64,7 @@ export function Drawer({ title, onClose, children }: DrawerProps) {
         </header>
         <div className="flex-1 overflow-y-auto px-6 pb-8">{children}</div>
       </div>
+      <Notices />
     </dialog>
   );
 }
