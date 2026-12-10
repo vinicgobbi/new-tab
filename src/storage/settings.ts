@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   searchEngine: DEFAULT_ENGINE_ID,
   wallpaper: {
-    source: { type: 'gradient', from: '#1e3b4d', to: '#c9a36b', angle: 172 },
+    source: { type: 'gradient', from: '#1e3b4d', via: '#56705f', to: '#c9a36b', angle: 172 },
     dim: 0.15,
     blur: 0,
   },
@@ -34,12 +34,49 @@ export const settingsStore = {
     return () => listeners.delete(listener);
   },
 
-  async update(recipe: (current: Settings) => Settings): Promise<void> {
-    const next = recipe(snapshot);
-    publish(next);
-    await writeSync(SYNC_KEY, next);
+  /**
+   * Aplica na hora (interface e espelho local) e grava no storage.sync com debounce:
+   * sliders disparam muitas mudanças e o storage.sync limita gravações por minuto.
+   */
+  update(recipe: (current: Settings) => Settings): Promise<void> {
+    publish(recipe(snapshot));
+    return scheduleWrite();
   },
 };
+
+const WRITE_DELAY_MS = 400;
+let writeTimer: ReturnType<typeof setTimeout> | undefined;
+let pendingWrite: {
+  promise: Promise<void>;
+  resolve: () => void;
+  reject: (e: unknown) => void;
+} | null = null;
+
+function scheduleWrite(): Promise<void> {
+  if (!pendingWrite) {
+    let resolve!: () => void;
+    let reject!: (e: unknown) => void;
+    const promise = new Promise<void>((res, rej) => {
+      resolve = res;
+      reject = rej;
+    });
+    pendingWrite = { promise, resolve, reject };
+  }
+  clearTimeout(writeTimer);
+  writeTimer = setTimeout(flushWrite, WRITE_DELAY_MS);
+  return pendingWrite.promise;
+}
+
+function flushWrite(): void {
+  clearTimeout(writeTimer);
+  const current = pendingWrite;
+  if (!current) return;
+  pendingWrite = null;
+  writeSync(SYNC_KEY, snapshot).then(current.resolve, current.reject);
+}
+
+// Fechar a aba com uma gravação pendente: grava na hora.
+addEventListener('pagehide', flushWrite);
 
 function start(): void {
   if (started) return;
@@ -88,18 +125,37 @@ const clamp = (value: unknown, min: number, max: number, fallback: number): numb
 
 const isString = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
+/** Só #rrggbb: o valor vai para dentro de CSS, então nada de texto livre. */
+export const isHexColor = (value: unknown): value is string =>
+  typeof value === 'string' && /^#[\da-f]{6}$/i.test(value);
+
+const isHttpUrl = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false;
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+};
+
 function normalizeWallpaperSource(raw: unknown): WallpaperSource {
   const fallback = DEFAULT_SETTINGS.wallpaper.source;
   if (!isRecord(raw)) return fallback;
   switch (raw.type) {
     case 'color':
-      return isString(raw.color) ? { type: 'color', color: raw.color } : fallback;
+      return isHexColor(raw.color) ? { type: 'color', color: raw.color } : fallback;
     case 'gradient':
-      return isString(raw.from) && isString(raw.to)
-        ? { type: 'gradient', from: raw.from, to: raw.to, angle: clamp(raw.angle, 0, 360, 180) }
+      return isHexColor(raw.from) && isHexColor(raw.to)
+        ? {
+            type: 'gradient',
+            from: raw.from,
+            ...(isHexColor(raw.via) && { via: raw.via }),
+            to: raw.to,
+            angle: clamp(raw.angle, 0, 360, 180),
+          }
         : fallback;
     case 'url':
-      return isString(raw.url) ? { type: 'url', url: raw.url } : fallback;
+      return isHttpUrl(raw.url) ? { type: 'url', url: raw.url } : fallback;
     case 'upload':
       return isString(raw.imageId) ? { type: 'upload', imageId: raw.imageId } : fallback;
     default:

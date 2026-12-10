@@ -7,8 +7,10 @@ export const BOOT_CACHE_KEY = 'newtab:boot';
 
 export interface BootCache {
   theme?: 'light' | 'dark';
-  /** Valor CSS de `background` (cor sólida ou gradiente). */
+  /** Valor CSS completo de `background` (cor, gradiente ou miniatura/URL da imagem). */
   background?: string;
+  /** Opacidade da camada escura (0–0.8). */
+  dim?: number;
 }
 
 /** Mescla os campos informados com o cache atual; `undefined` remove o campo. */

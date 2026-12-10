@@ -1,0 +1,169 @@
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+  useSortable,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { useRef } from 'react';
+import { Menu } from '@/shared/components/Menu';
+import { t } from '@/shared/i18n';
+import type { Bookmark } from '@/types/models';
+import { PlusIcon } from './CategoryTabs';
+import { Favicon } from './Favicon';
+
+interface BookmarkGridProps {
+  bookmarks: Bookmark[];
+  onReorder: (fromIndex: number, toIndex: number) => void;
+  onAdd: () => void;
+  onEdit: (bookmark: Bookmark) => void;
+  onDelete: (bookmark: Bookmark) => void;
+}
+
+/**
+ * Grade de favoritos. Mouse: arrastar reordena (clique simples abre o link).
+ * Teclado: Espaço pega o favorito, setas movem, Espaço solta, Esc cancela; Enter abre o link.
+ */
+export function BookmarkGrid({ bookmarks, onReorder, onAdd, onEdit, onDelete }: BookmarkGridProps) {
+  const justDragged = useRef(false);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      // Enter fica livre para abrir o link.
+      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] },
+    }),
+  );
+
+  const titleOf = (id: string | number) => bookmarks.find((b) => b.id === id)?.title ?? '';
+  const positionOf = (id: string | number) => String(bookmarks.findIndex((b) => b.id === id) + 1);
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => t('dragPicked', titleOf(active.id)),
+    onDragOver: ({ active, over }) =>
+      over ? t('dragOver', [titleOf(active.id), positionOf(over.id)]) : undefined,
+    onDragEnd: ({ active, over }) =>
+      over ? t('dragDropped', [titleOf(active.id), positionOf(over.id)]) : undefined,
+    onDragCancel: () => t('dragCancelled'),
+  };
+
+  function onDragEnd({ active, over }: DragEndEvent) {
+    // O navegador dispara um clique no link ao soltar; ignoramos esse clique.
+    justDragged.current = true;
+    setTimeout(() => (justDragged.current = false), 0);
+    if (!over || active.id === over.id) return;
+    const from = bookmarks.findIndex((b) => b.id === active.id);
+    const to = bookmarks.findIndex((b) => b.id === over.id);
+    onReorder(from, to);
+  }
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={onDragEnd}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: { draggable: t('dragInstructions') },
+      }}
+    >
+      <SortableContext items={bookmarks.map((b) => b.id)} strategy={rectSortingStrategy}>
+        <ul
+          onClickCapture={(event) => {
+            if (justDragged.current) event.preventDefault();
+          }}
+          className="group/grid grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-x-2 gap-y-4"
+        >
+          {bookmarks.map((bookmark) => (
+            <BookmarkTile
+              key={bookmark.id}
+              bookmark={bookmark}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
+          ))}
+          <li className="flex justify-center">
+            <button
+              type="button"
+              onClick={onAdd}
+              className={`on-wallpaper flex w-full flex-col items-center gap-2 rounded-xl p-2 text-[0.8125rem] transition-opacity focus-visible:opacity-100 ${
+                bookmarks.length ? 'opacity-0 group-hover/grid:opacity-100' : 'opacity-90'
+              }`}
+            >
+              <span
+                aria-hidden
+                className="grid size-13 place-items-center rounded-[1.1rem] border-[1.5px] border-dashed border-on-wallpaper/60"
+              >
+                <PlusIcon />
+              </span>
+              {t('addBookmark')}
+            </button>
+          </li>
+        </ul>
+      </SortableContext>
+    </DndContext>
+  );
+}
+
+function BookmarkTile({
+  bookmark,
+  onEdit,
+  onDelete,
+}: {
+  bookmark: Bookmark;
+  onEdit: (bookmark: Bookmark) => void;
+  onDelete: (bookmark: Bookmark) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: bookmark.id, attributes: { roleDescription: t('sortableBookmark') } });
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`group relative ${isDragging ? 'z-10' : ''}`}
+    >
+      <a
+        ref={setActivatorNodeRef}
+        href={bookmark.url}
+        draggable={false}
+        {...listeners}
+        aria-roledescription={attributes['aria-roledescription']}
+        aria-describedby={attributes['aria-describedby']}
+        aria-pressed={attributes['aria-pressed']}
+        className={`on-wallpaper flex flex-col items-center gap-2 rounded-xl p-2 text-[0.8125rem] leading-tight ${
+          isDragging ? 'cursor-grabbing opacity-90' : ''
+        }`}
+      >
+        <Favicon url={bookmark.url} title={bookmark.title} />
+        <span className="w-full truncate text-center">{bookmark.title}</span>
+      </a>
+      <div className="absolute top-0 right-0 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <Menu
+          label={t('bookmarkMenu', bookmark.title)}
+          buttonClassName="grid size-6 place-items-center rounded-full bg-panel text-panel-text shadow-sm"
+          items={[
+            { label: t('editBookmark'), onSelect: () => onEdit(bookmark) },
+            { label: t('deleteBookmark'), danger: true, onSelect: () => onDelete(bookmark) },
+          ]}
+        />
+      </div>
+    </li>
+  );
+}

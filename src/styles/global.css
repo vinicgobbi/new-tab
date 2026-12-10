@@ -27,7 +27,9 @@
   --color-panel: #f3f5f4;
   --color-panel-hover: #e2e8e6;
   --color-panel-text: #142028;
+  --color-panel-border: #c3ceca;
   --color-accent: #9a7135;
+  --color-danger: #b3261e;
 }
 
 @layer base {
@@ -46,6 +48,8 @@
     --color-panel-hover: #24343e;
     --color-panel-text: #e6ece9;
     --color-accent: #e0bd84;
+    --color-panel-border: #3a4b55;
+    --color-danger: #f0958b;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -58,7 +62,9 @@
   }
 
   html {
-    background: var(--color-dusk-petrol);
+    min-height: 100%;
+    /* Mesmo fundo do wallpaper: é o que aparece antes do React montar. */
+    background: var(--boot-background);
     color: var(--color-on-wallpaper);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -73,14 +79,40 @@
 }
 
 @layer components {
-  .wallpaper {
-    background: var(--boot-background);
+  /*
+   * Véu radial atrás da área de conteúdo: garante contraste do texto branco mesmo em
+   * wallpapers claros, sem escurecer a tela toda.
+   */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      ellipse 52rem 30rem at 50% calc(30vh + 6rem),
+      rgb(0 0 0 / 0.26),
+      transparent 75%
+    );
+    pointer-events: none;
+  }
+
+  /* Camada escura única (antes e depois do React): opacidade em --boot-dim. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #000;
+    opacity: var(--boot-dim, 0.15);
+    pointer-events: none;
   }
 
   /* Texto direto sobre o wallpaper: sombra curta garante contraste em fundos claros. */
   .on-wallpaper {
     color: var(--color-on-wallpaper);
-    text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+    text-shadow:
+      0 1px 2px rgb(0 0 0 / 0.45),
+      0 0 14px rgb(0 0 0 / 0.3);
   }
 
   .panel {
@@ -91,6 +123,52 @@
     box-shadow:
       0 0 0 1px rgb(8 20 28 / 0.08),
       0 16px 40px -12px rgb(8 20 28 / 0.5);
+  }
+
+  /* Dentro de painéis o anel branco some no tema claro: usa a cor do texto do painel. */
+  .panel :focus-visible {
+    outline-color: var(--color-panel-text);
+    box-shadow: none;
+  }
+
+  /* Switch: o pino é um radial-gradient (o Firefox não desenha ::before em <input>). */
+  .switch {
+    appearance: none;
+    width: 2.375rem;
+    height: 1.375rem;
+    border-radius: 999px;
+    cursor: pointer;
+    background: var(--color-panel-border)
+      radial-gradient(circle, #fff 0 0.5rem, transparent 0.5625rem) no-repeat left center / 1.375rem
+      1.375rem;
+    transition:
+      background-position 150ms,
+      background-color 150ms;
+  }
+
+  .switch:checked {
+    background-color: var(--color-panel-text);
+    background-image: radial-gradient(circle, var(--color-panel) 0 0.5rem, transparent 0.5625rem);
+    background-position: right center;
+  }
+
+  .switch:disabled {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch {
+      transition: none;
+    }
+  }
+
+  .dialog::backdrop {
+    background: rgb(8 16 22 / 0.5);
+  }
+
+  /* Backdrop leve: o wallpaper continua visível enquanto é ajustado. */
+  .drawer::backdrop {
+    background: rgb(8 16 22 / 0.15);
   }
 
   .search-input::-webkit-search-cancel-button {
@@ -108,5 +186,12 @@
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
   }
 }

@@ -44,7 +44,7 @@ export function SearchBar() {
         autoComplete="off"
         spellCheck={false}
         enterKeyHint="search"
-        className="search-input min-w-0 flex-1 bg-transparent py-1.5 text-[1.75rem] leading-tight font-normal tracking-[-0.01em] placeholder:text-on-wallpaper/60 focus:outline-none"
+        className="search-input min-w-0 flex-1 bg-transparent py-1.5 text-[1.75rem] leading-tight font-normal tracking-[-0.01em] placeholder:text-on-wallpaper/75 focus:outline-none"
       />
     </form>
   );

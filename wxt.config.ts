@@ -18,6 +18,9 @@ export default defineConfig({
     // `storage`: libera storage.sync (configurações e favoritos) e storage.local (estado de UI).
     // A substituição da nova aba (chrome_url_overrides) e o IndexedDB não exigem permissão.
     permissions: ['storage'],
+    // Ler as respostas do serviço de favicons (ele não envia CORS): detectar o 404 "sem ícone"
+    // e guardar uma cópia local, para as próximas abas abrirem sem requisição.
+    host_permissions: ['https://icons.duckduckgo.com/*'],
     ...(browser === 'firefox' && {
       browser_specific_settings: {
         gecko: {

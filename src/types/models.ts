@@ -20,7 +20,7 @@ export interface Bookmark {
 
 export type WallpaperSource =
   | { type: 'color'; color: string }
-  | { type: 'gradient'; from: string; to: string; angle: number }
+  | { type: 'gradient'; from: string; via?: string; to: string; angle: number }
   | { type: 'url'; url: string }
   | { type: 'upload'; imageId: string };
 
