@@ -12,8 +12,9 @@ navegador: sem servidor, analytics ou rastreamento.
 | `https://icons.duckduckgo.com/*` | Ler a resposta do serviço de favicons, que não envia cabeçalhos CORS. Assim a extensão identifica quando um site não tem ícone e guarda uma cópia local reduzida, evitando requisições a cada nova aba. |
 
 A substituição da nova aba (`chrome_url_overrides`) e o IndexedDB, usado para as imagens de
-wallpaper enviadas, não exigem permissão. As únicas requisições externas são os favicons
-(`icons.duckduckgo.com`, só na primeira vez de cada site e depois a cada 30 dias), a pesquisa e,
+wallpaper enviadas, não exigem permissão. As únicas requisições externas são os favicons dos
+favoritos e dos motores de pesquisa (`icons.duckduckgo.com`, só na primeira vez de cada site e
+depois a cada 30 dias), a pesquisa e,
 se você escolher, o wallpaper por URL.
 
 ## Desenvolvimento
