@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useSettings } from '@/features/settings/useSettings';
 import { writeBootCache } from '@/storage/bootCache';
+import { usePresence } from '@/shared/presence';
 import { DEFAULT_SETTINGS } from '@/storage/settings';
 import type { WallpaperSource } from '@/types/models';
 import { useWallpaperImage, type WallpaperImage } from './useWallpaperImage';
 import { backgroundCss, baseColor, cssUrl } from './wallpaperCss';
 
 const FALLBACK_CSS = backgroundCss(DEFAULT_SETTINGS.wallpaper.source);
+/** Duração das transições entre fundos (deve casar com --duration-wallpaper no CSS). */
+const FADE_MS = 400;
 
 /**
  * Camada de fundo. Ordem de pintura de uma imagem:
  * 1. antes do React: `html` com o fundo do boot cache (miniatura ou URL);
  * 2. React: a mesma miniatura enquanto a imagem completa decodifica;
  * 3. imagem completa entra com fade curto.
+ * Trocas de fundo são em cross-fade: a camada nova aparece sobre a anterior, e uma
+ * imagem removida some aos poucos revelando o fundo novo.
  * O escurecimento é o `body::before` (global.css), controlado por --boot-dim.
  */
 export function Wallpaper() {
@@ -24,6 +29,13 @@ export function Wallpaper() {
   const usable = image && failedSrc !== image.src ? image : null;
   const base = baseColor(source);
   const layer = layerBackground(source, image, usable, base);
+
+  // Cross-fade: guarda a camada anterior enquanto a nova aparece por cima.
+  const [layers, setLayers] = useState({ previous: null as string | null, current: layer, key: 0 });
+  if (layer !== layers.current) {
+    setLayers({ previous: layers.current, current: layer, key: layers.key + 1 });
+  }
+  const { value: imageSrc, closing: imageLeaving } = usePresence(usable?.src ?? null, FADE_MS);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--boot-dim', String(dim));
@@ -47,18 +59,26 @@ export function Wallpaper() {
           filter: blur ? `blur(${blur}px)` : undefined,
         }}
       >
-        <div className="absolute inset-0" style={{ background: layer }} />
-        {usable && (
+        {layers.previous !== null && (
+          <div className="absolute inset-0" style={{ background: layers.previous }} />
+        )}
+        <div
+          key={layers.key}
+          className={`absolute inset-0 ${layers.key ? 'wallpaper-fade' : ''}`}
+          style={{ background: layers.current }}
+          onAnimationEnd={() => setLayers((state) => ({ ...state, previous: null }))}
+        />
+        {imageSrc && (
           <img
-            key={usable.src}
-            src={usable.src}
+            key={imageSrc}
+            src={imageSrc}
             alt=""
             decoding="async"
             referrerPolicy="no-referrer"
-            onLoad={() => setLoadedSrc(usable.src)}
-            onError={() => setFailedSrc(usable.src)}
-            className="absolute inset-0 size-full object-cover transition-opacity duration-300 motion-reduce:transition-none"
-            style={{ opacity: loadedSrc === usable.src ? 1 : 0 }}
+            onLoad={() => setLoadedSrc(imageSrc)}
+            onError={() => setFailedSrc(imageSrc)}
+            className="absolute inset-0 size-full object-cover transition-opacity duration-(--duration-wallpaper) motion-reduce:transition-none"
+            style={{ opacity: loadedSrc === imageSrc && !imageLeaving ? 1 : 0 }}
           />
         )}
       </div>

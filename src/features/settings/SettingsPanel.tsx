@@ -3,11 +3,13 @@ import { BackupSettings } from '@/features/backup/BackupSettings';
 import { WallpaperSettings } from '@/features/wallpaper/WallpaperSettings';
 import { Drawer } from '@/shared/components/Drawer';
 import { t } from '@/shared/i18n';
+import { Closing, usePresence } from '@/shared/presence';
 import { AppearanceSettings, DisplaySettings, SearchSettings } from './GeneralSettings';
 
 /** Engrenagem discreta no canto; abre o painel de configurações. */
 export function SettingsPanel() {
   const [open, setOpen] = useState(false);
+  const { value: shown, closing } = usePresence(open);
 
   return (
     <>
@@ -20,16 +22,18 @@ export function SettingsPanel() {
       >
         <GearIcon />
       </button>
-      {open && (
-        <Drawer title={t('settingsTitle')} onClose={() => setOpen(false)}>
-          <div className="divide-panel-border flex flex-col divide-y [&>*]:py-6 [&>*:first-child]:pt-2">
-            <AppearanceSettings />
-            <WallpaperSettings />
-            <SearchSettings />
-            <DisplaySettings />
-            <BackupSettings />
-          </div>
-        </Drawer>
+      {shown && (
+        <Closing value={closing}>
+          <Drawer title={t('settingsTitle')} onClose={() => setOpen(false)}>
+            <div className="divide-panel-border flex flex-col divide-y [&>*]:py-6 [&>*:first-child]:pt-2">
+              <AppearanceSettings />
+              <WallpaperSettings />
+              <SearchSettings />
+              <DisplaySettings />
+              <BackupSettings />
+            </div>
+          </Drawer>
+        </Closing>
       )}
     </>
   );

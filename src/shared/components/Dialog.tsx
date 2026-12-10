@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from 'react';
 import { Notices } from '@/shared/notices';
+import { useClosing } from '@/shared/presence';
 
 interface DialogProps {
   title: string;
@@ -17,6 +18,7 @@ interface DialogProps {
 export function Dialog({ title, onClose, onSubmit, children, actions }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const closing = useClosing();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -38,6 +40,9 @@ export function Dialog({ title, onClose, onSubmit, children, actions }: DialogPr
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      // Durante a animação de saída o diálogo continua aberto, mas não reage.
+      data-closing={closing || undefined}
+      inert={closing}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -46,7 +51,7 @@ export function Dialog({ title, onClose, onSubmit, children, actions }: DialogPr
         // Clique no backdrop (fora da caixa) fecha.
         if (event.target === ref.current) onClose();
       }}
-      className="panel dialog m-auto w-[min(26rem,calc(100vw-2rem))] p-0 motion-safe:animate-[panel-in_140ms_ease-out]"
+      className="panel dialog m-auto w-[min(26rem,calc(100vw-2rem))] p-0"
     >
       <form onSubmit={submit} className="flex flex-col gap-5 p-6">
         <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em]">

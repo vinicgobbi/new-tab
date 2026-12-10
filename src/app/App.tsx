@@ -21,7 +21,7 @@ export function App() {
   return (
     <div className="relative min-h-dvh">
       <Wallpaper />
-      <main className="mx-auto flex w-full max-w-[38rem] flex-col gap-14 px-6 pt-[30vh] pb-16">
+      <main className="page-enter mx-auto flex w-full max-w-[38rem] flex-col gap-14 px-6 pt-[30vh] pb-16">
         <h1 className="sr-only">{t('pageTitle')}</h1>
         {settings.visibility.search && <SearchBar />}
         {settings.visibility.bookmarks && <Bookmarks showTabs={settings.visibility.categoryTabs} />}
