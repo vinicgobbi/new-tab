@@ -8,10 +8,11 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, horizontalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import type { KeyboardEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Menu } from '@/shared/components/Menu';
 import { t } from '@/shared/i18n';
 import type { Category, ID } from '@/types/models';
+import { animateLayoutChanges } from './sortable';
 
 interface CategoryTabsProps {
   categories: Category[];
@@ -37,6 +38,32 @@ export function CategoryTabs(props: CategoryTabsProps) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const activeIndex = categories.findIndex((c) => c.id === activeId);
   const active = categories[activeIndex];
+  const [dragging, setDragging] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+
+  // Pílula de fundo que desliza até a aba ativa (posição medida no DOM, sem re-render).
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const indicator = indicatorRef.current;
+    if (!list || !indicator) return;
+    const place = () => {
+      const tab = document.getElementById(tabId(activeId));
+      if (!tab) return;
+      indicator.style.width = `${tab.offsetWidth}px`;
+      indicator.style.height = `${tab.offsetHeight}px`;
+      indicator.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+    };
+    place();
+    // Só anima depois da primeira posição, para não deslizar a partir do canto ao abrir.
+    const frame = requestAnimationFrame(() => (indicator.dataset.ready = ''));
+    const observer = new ResizeObserver(place);
+    observer.observe(list);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [activeId, categories]);
 
   function focusTab(index: number) {
     const category = categories[index];
@@ -60,6 +87,7 @@ export function CategoryTabs(props: CategoryTabsProps) {
   }
 
   function onDragEnd({ active: dragged, over }: DragEndEvent) {
+    setDragging(false);
     if (!over || dragged.id === over.id) return;
     const toIndex = categories.findIndex((c) => c.id === over.id);
     onMove(String(dragged.id), toIndex);
@@ -67,22 +95,36 @@ export function CategoryTabs(props: CategoryTabsProps) {
 
   return (
     <div className="group/tabs flex flex-wrap items-center gap-1">
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={() => setDragging(true)}
+        onDragEnd={onDragEnd}
+        onDragCancel={() => setDragging(false)}
+      >
         <SortableContext
           items={categories.map((c) => c.id)}
           strategy={horizontalListSortingStrategy}
         >
           <div
+            ref={listRef}
             role="tablist"
             aria-label={t('categoriesLabel')}
             onKeyDown={onKeyDown}
-            className="flex flex-wrap items-center gap-1"
+            className="relative isolate flex flex-wrap items-center gap-1"
           >
+            <span
+              ref={indicatorRef}
+              aria-hidden
+              className={`tab-indicator ${dragging ? 'opacity-0' : ''}`}
+            />
             {categories.map((category) => (
               <CategoryTab
                 key={category.id}
                 category={category}
                 selected={category.id === activeId}
+                // Durante o arraste a aba ativa leva o próprio fundo (o indicador some).
+                ownBackground={dragging}
                 panelId={props.panelId}
                 onSelect={onSelect}
               />
@@ -133,16 +175,19 @@ const iconButtonClass =
 function CategoryTab({
   category,
   selected,
+  ownBackground,
   panelId,
   onSelect,
 }: {
   category: Category;
   selected: boolean;
+  ownBackground: boolean;
   panelId: string;
   onSelect: (id: ID) => void;
 }) {
   const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({
     id: category.id,
+    animateLayoutChanges,
   });
   return (
     <button
@@ -157,8 +202,12 @@ function CategoryTab({
       tabIndex={selected ? 0 : -1}
       onClick={() => onSelect(category.id)}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`on-wallpaper rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
-        selected ? 'bg-on-wallpaper/22' : 'opacity-75 hover:bg-on-wallpaper/10 hover:opacity-100'
+      className={`on-wallpaper rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-[background-color,opacity] duration-200 ${
+        selected
+          ? ownBackground
+            ? 'bg-on-wallpaper/22'
+            : ''
+          : 'opacity-75 hover:bg-on-wallpaper/10 hover:opacity-100'
       } ${isDragging ? 'relative z-10 cursor-grabbing' : ''}`}
     >
       {category.name}

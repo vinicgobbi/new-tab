@@ -15,12 +15,13 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Menu } from '@/shared/components/Menu';
 import { t } from '@/shared/i18n';
 import type { Bookmark } from '@/types/models';
 import { PlusIcon } from './CategoryTabs';
 import { Favicon } from './Favicon';
+import { animateLayoutChanges } from './sortable';
 
 interface BookmarkGridProps {
   bookmarks: Bookmark[];
@@ -36,6 +37,8 @@ interface BookmarkGridProps {
  */
 export function BookmarkGrid({ bookmarks, onReorder, onAdd, onEdit, onDelete }: BookmarkGridProps) {
   const justDragged = useRef(false);
+  // Favoritos que já existiam ao montar a grade não animam; os criados depois entram suaves.
+  const [initialIds] = useState(() => new Set(bookmarks.map((b) => b.id)));
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, {
@@ -87,6 +90,7 @@ export function BookmarkGrid({ bookmarks, onReorder, onAdd, onEdit, onDelete }: 
             <BookmarkTile
               key={bookmark.id}
               bookmark={bookmark}
+              fresh={!initialIds.has(bookmark.id)}
               onEdit={onEdit}
               onDelete={onDelete}
             />
@@ -116,10 +120,12 @@ export function BookmarkGrid({ bookmarks, onReorder, onAdd, onEdit, onDelete }: 
 
 function BookmarkTile({
   bookmark,
+  fresh,
   onEdit,
   onDelete,
 }: {
   bookmark: Bookmark;
+  fresh: boolean;
   onEdit: (bookmark: Bookmark) => void;
   onDelete: (bookmark: Bookmark) => void;
 }) {
@@ -131,13 +137,17 @@ function BookmarkTile({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: bookmark.id, attributes: { roleDescription: t('sortableBookmark') } });
+  } = useSortable({
+    id: bookmark.id,
+    animateLayoutChanges,
+    attributes: { roleDescription: t('sortableBookmark') },
+  });
 
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`group relative ${isDragging ? 'z-10' : ''}`}
+      className={`group relative ${isDragging ? 'z-10' : ''} ${fresh ? 'enter-pop' : ''}`}
     >
       <a
         ref={setActivatorNodeRef}
@@ -147,8 +157,8 @@ function BookmarkTile({
         aria-roledescription={attributes['aria-roledescription']}
         aria-describedby={attributes['aria-describedby']}
         aria-pressed={attributes['aria-pressed']}
-        className={`on-wallpaper flex flex-col items-center gap-2 rounded-xl p-2 text-[0.8125rem] leading-tight ${
-          isDragging ? 'cursor-grabbing opacity-90' : ''
+        className={`on-wallpaper flex flex-col items-center gap-2 rounded-xl p-2 text-[0.8125rem] leading-tight transition-transform duration-200 ease-soft ${
+          isDragging ? 'scale-106 cursor-grabbing opacity-90' : ''
         }`}
       >
         <Favicon url={bookmark.url} title={bookmark.title} />
