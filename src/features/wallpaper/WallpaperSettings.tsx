@@ -1,6 +1,7 @@
 import { useId, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { useSettings } from '@/features/settings/useSettings';
 import { Button, inputClass } from '@/shared/components/Dialog';
+import { Segmented } from '@/shared/components/Segmented';
 import { t } from '@/shared/i18n';
 import { notifySaveError } from '@/shared/notices';
 import { deleteImagesExcept, putImage } from '@/storage/imageDb';
@@ -39,27 +40,12 @@ export function WallpaperSettings() {
         {t('wallpaperTitle')}
       </h3>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="sr-only">{t('wallpaperType')}</legend>
-        <div className="bg-panel-hover grid grid-cols-4 gap-1 rounded-xl p-1">
-          {SOURCE_TYPES.map(({ type, labelKey }) => (
-            <label
-              key={type}
-              className="has-checked:bg-panel has-focus-visible:outline-panel-text cursor-pointer rounded-lg px-1 py-1.5 text-center text-[0.8125rem] font-medium has-checked:shadow-sm has-focus-visible:outline-2"
-            >
-              <input
-                type="radio"
-                name="wallpaper-type"
-                value={type}
-                checked={tab === type}
-                onChange={() => setTab(type)}
-                className="sr-only"
-              />
-              {t(labelKey)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <Segmented
+        legend={t('wallpaperType')}
+        value={tab}
+        options={SOURCE_TYPES.map(({ type, labelKey }) => ({ value: type, label: t(labelKey) }))}
+        onChange={setTab}
+      />
 
       {tab === 'gradient' && <GradientEditor source={wallpaper.source} onChange={setSource} />}
       {tab === 'color' && <ColorEditor source={wallpaper.source} onChange={setSource} />}
