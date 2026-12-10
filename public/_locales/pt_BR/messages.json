@@ -19,18 +19,264 @@
     "message": "Pesquisar com $ENGINE$",
     "description": "Texto de exemplo do campo de pesquisa.",
     "placeholders": {
-      "engine": { "content": "$1", "example": "DuckDuckGo" }
+      "engine": {
+        "content": "$1",
+        "example": "DuckDuckGo"
+      }
     }
   },
   "enginePickerLabel": {
     "message": "Motor de pesquisa: $ENGINE$. Trocar motor",
     "description": "Rótulo acessível do botão que troca o motor de pesquisa.",
     "placeholders": {
-      "engine": { "content": "$1", "example": "DuckDuckGo" }
+      "engine": {
+        "content": "$1",
+        "example": "DuckDuckGo"
+      }
     }
   },
   "engineListLabel": {
     "message": "Motores de pesquisa",
     "description": "Rótulo acessível da lista de motores."
+  },
+  "bookmarksLabel": {
+    "message": "Favoritos",
+    "description": "Rótulo acessível da seção de favoritos."
+  },
+  "defaultCategoryName": {
+    "message": "Favoritos",
+    "description": "Nome da categoria criada automaticamente no primeiro favorito."
+  },
+  "categoriesLabel": {
+    "message": "Categorias",
+    "description": "Rótulo acessível da lista de categorias."
+  },
+  "addCategory": {
+    "message": "Nova categoria",
+    "description": "Botão que cria uma categoria."
+  },
+  "categoryMenu": {
+    "message": "Opções da categoria $NAME$",
+    "description": "Rótulo do menu de uma categoria.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Trabalho"
+      }
+    }
+  },
+  "renameCategory": {
+    "message": "Renomear",
+    "description": "Item de menu."
+  },
+  "moveCategoryLeft": {
+    "message": "Mover para a esquerda",
+    "description": "Item de menu que reordena a categoria."
+  },
+  "moveCategoryRight": {
+    "message": "Mover para a direita",
+    "description": "Item de menu que reordena a categoria."
+  },
+  "deleteCategory": {
+    "message": "Excluir",
+    "description": "Item de menu que exclui a categoria."
+  },
+  "categoryDialogCreateTitle": {
+    "message": "Nova categoria",
+    "description": "Título do diálogo."
+  },
+  "categoryDialogRenameTitle": {
+    "message": "Renomear categoria",
+    "description": "Título do diálogo."
+  },
+  "categoryNameLabel": {
+    "message": "Nome",
+    "description": "Campo do nome da categoria."
+  },
+  "categoryNameRequired": {
+    "message": "Dê um nome à categoria.",
+    "description": "Erro de validação."
+  },
+  "addBookmark": {
+    "message": "Adicionar favorito",
+    "description": "Botão que adiciona um favorito."
+  },
+  "bookmarkMenu": {
+    "message": "Opções de $TITLE$",
+    "description": "Rótulo do menu de um favorito.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "editBookmark": {
+    "message": "Editar",
+    "description": "Item de menu."
+  },
+  "deleteBookmark": {
+    "message": "Excluir",
+    "description": "Item de menu."
+  },
+  "bookmarkDialogAddTitle": {
+    "message": "Adicionar favorito",
+    "description": "Título do diálogo."
+  },
+  "bookmarkDialogEditTitle": {
+    "message": "Editar favorito",
+    "description": "Título do diálogo."
+  },
+  "bookmarkUrlLabel": {
+    "message": "Endereço",
+    "description": "Campo da URL do favorito."
+  },
+  "bookmarkUrlPlaceholder": {
+    "message": "exemplo.com",
+    "description": "Exemplo no campo de URL."
+  },
+  "bookmarkUrlInvalid": {
+    "message": "Digite um endereço válido, como exemplo.com.",
+    "description": "Erro de validação."
+  },
+  "bookmarkTitleLabel": {
+    "message": "Título (opcional)",
+    "description": "Campo do título do favorito."
+  },
+  "bookmarkCategoryLabel": {
+    "message": "Categoria",
+    "description": "Campo da categoria do favorito."
+  },
+  "save": {
+    "message": "Salvar",
+    "description": "Botão."
+  },
+  "add": {
+    "message": "Adicionar",
+    "description": "Botão."
+  },
+  "create": {
+    "message": "Criar",
+    "description": "Botão."
+  },
+  "cancel": {
+    "message": "Cancelar",
+    "description": "Botão."
+  },
+  "deleteConfirm": {
+    "message": "Excluir",
+    "description": "Botão de confirmação de exclusão."
+  },
+  "deleteBookmarkTitle": {
+    "message": "Excluir “$TITLE$”?",
+    "description": "Título da confirmação.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "deleteBookmarkBody": {
+    "message": "O favorito será removido em todos os navegadores sincronizados. Não é possível desfazer.",
+    "description": "Texto da confirmação."
+  },
+  "deleteCategoryTitle": {
+    "message": "Excluir a categoria “$NAME$”?",
+    "description": "Título do diálogo.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Trabalho"
+      }
+    }
+  },
+  "deleteCategoryEmpty": {
+    "message": "A categoria está vazia.",
+    "description": "Texto do diálogo."
+  },
+  "deleteCategoryHasOne": {
+    "message": "Ela tem 1 favorito. O que fazer com ele?",
+    "description": "Texto do diálogo."
+  },
+  "deleteCategoryHasMany": {
+    "message": "Ela tem $COUNT$ favoritos. O que fazer com eles?",
+    "description": "Texto do diálogo.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "deleteCategoryMoveTo": {
+    "message": "Mover para",
+    "description": "Opção de mover os favoritos."
+  },
+  "deleteCategoryDeleteAll": {
+    "message": "Excluir junto com a categoria",
+    "description": "Opção de excluir os favoritos."
+  },
+  "deleteCategoryConfirm": {
+    "message": "Excluir categoria",
+    "description": "Botão de confirmação."
+  },
+  "sortableBookmark": {
+    "message": "favorito reordenável",
+    "description": "Descrição do papel para leitores de tela."
+  },
+  "dragInstructions": {
+    "message": "Enter abre o favorito. Para reordenar, pressione Espaço, use as setas e pressione Espaço de novo para soltar. Esc cancela.",
+    "description": "Instruções para leitores de tela."
+  },
+  "dragPicked": {
+    "message": "$TITLE$ selecionado.",
+    "description": "Anúncio ao pegar um favorito.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "dragOver": {
+    "message": "$TITLE$ na posição $POSITION$.",
+    "description": "Anúncio ao mover.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      },
+      "position": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "dragDropped": {
+    "message": "$TITLE$ solto na posição $POSITION$.",
+    "description": "Anúncio ao soltar.",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "GitHub"
+      },
+      "position": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "dragCancelled": {
+    "message": "Reordenação cancelada.",
+    "description": "Anúncio ao cancelar."
+  },
+  "errorQuota": {
+    "message": "Não foi possível salvar: o limite de sincronização do navegador foi atingido. Remova alguns favoritos ou distribua-os em outras categorias.",
+    "description": "Erro de cota do storage.sync."
+  },
+  "errorSave": {
+    "message": "Não foi possível salvar a alteração. Tente de novo.",
+    "description": "Erro genérico de gravação."
   }
 }

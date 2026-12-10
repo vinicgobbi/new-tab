@@ -27,7 +27,9 @@
   --color-panel: #f3f5f4;
   --color-panel-hover: #e2e8e6;
   --color-panel-text: #142028;
+  --color-panel-border: #c3ceca;
   --color-accent: #9a7135;
+  --color-danger: #b3261e;
 }
 
 @layer base {
@@ -46,6 +48,8 @@
     --color-panel-hover: #24343e;
     --color-panel-text: #e6ece9;
     --color-accent: #e0bd84;
+    --color-panel-border: #3a4b55;
+    --color-danger: #f0958b;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -91,6 +95,10 @@
     box-shadow:
       0 0 0 1px rgb(8 20 28 / 0.08),
       0 16px 40px -12px rgb(8 20 28 / 0.5);
+  }
+
+  .dialog::backdrop {
+    background: rgb(8 16 22 / 0.5);
   }
 
   .search-input::-webkit-search-cancel-button {
