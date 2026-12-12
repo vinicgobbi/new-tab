@@ -582,5 +582,131 @@
   "importTooLarge": {
     "message": "O arquivo passa de 5 MB e não parece ser um backup da Nova aba.",
     "description": "Erro de importação."
+  },
+  "settingsGreeting": {
+    "message": "Boas-vindas e clima",
+    "description": "Título da seção de saudação e clima."
+  },
+  "greetingNameLabel": {
+    "message": "Seu nome",
+    "description": "Rótulo do campo de nome da saudação."
+  },
+  "greetingNamePlaceholder": {
+    "message": "Como você quer ser chamado",
+    "description": "Exemplo do campo de nome."
+  },
+  "greetingMorning": {
+    "message": "Bom dia",
+    "description": "Saudação das 5h às 12h."
+  },
+  "greetingAfternoon": {
+    "message": "Boa tarde",
+    "description": "Saudação das 12h às 18h."
+  },
+  "greetingNight": {
+    "message": "Boa noite",
+    "description": "Saudação das 18h às 5h."
+  },
+  "greetingWithName": {
+    "message": "$GREETING$, $NAME$",
+    "description": "Saudação seguida do nome.",
+    "placeholders": {
+      "greeting": {
+        "content": "$1",
+        "example": "Boa tarde"
+      },
+      "name": {
+        "content": "$2",
+        "example": "Ana"
+      }
+    }
+  },
+  "weatherCityLabel": {
+    "message": "Cidade do clima",
+    "description": "Rótulo da busca de cidade."
+  },
+  "weatherCityPlaceholder": {
+    "message": "Ex.: Curitiba",
+    "description": "Exemplo do campo de cidade."
+  },
+  "weatherCitySearch": {
+    "message": "Buscar",
+    "description": "Botão de buscar cidade."
+  },
+  "weatherCitySearching": {
+    "message": "Buscando…",
+    "description": "Busca de cidade em andamento."
+  },
+  "weatherCityNotFound": {
+    "message": "Nenhuma cidade encontrada.",
+    "description": "Busca de cidade sem resultados."
+  },
+  "weatherCityError": {
+    "message": "Não foi possível buscar agora. Verifique a conexão.",
+    "description": "Erro na busca de cidade."
+  },
+  "weatherCityResults": {
+    "message": "Cidades encontradas",
+    "description": "Rótulo da lista de resultados."
+  },
+  "weatherCityRemove": {
+    "message": "Remover",
+    "description": "Botão que remove a cidade do clima."
+  },
+  "weatherHint": {
+    "message": "O clima vem da Open-Meteo: a busca envia o nome digitado, e o clima, só as coordenadas da cidade escolhida.",
+    "description": "Explicação de privacidade do clima."
+  },
+  "weatherSetCity": {
+    "message": "Definir cidade para ver o clima",
+    "description": "Link exibido quando não há cidade do clima."
+  },
+  "weatherClear": {
+    "message": "Céu limpo",
+    "description": "Condição do tempo."
+  },
+  "weatherMainlyClear": {
+    "message": "Poucas nuvens",
+    "description": "Condição do tempo."
+  },
+  "weatherPartly": {
+    "message": "Parcialmente nublado",
+    "description": "Condição do tempo."
+  },
+  "weatherCloudy": {
+    "message": "Nublado",
+    "description": "Condição do tempo."
+  },
+  "weatherFog": {
+    "message": "Neblina",
+    "description": "Condição do tempo."
+  },
+  "weatherDrizzle": {
+    "message": "Garoa",
+    "description": "Condição do tempo."
+  },
+  "weatherRain": {
+    "message": "Chuva",
+    "description": "Condição do tempo."
+  },
+  "weatherShowers": {
+    "message": "Pancadas de chuva",
+    "description": "Condição do tempo."
+  },
+  "weatherSnow": {
+    "message": "Neve",
+    "description": "Condição do tempo."
+  },
+  "weatherStorm": {
+    "message": "Tempestade",
+    "description": "Condição do tempo."
+  },
+  "showGreeting": {
+    "message": "Mostrar boas-vindas",
+    "description": "Interruptor da saudação."
+  },
+  "showWeather": {
+    "message": "Mostrar clima",
+    "description": "Interruptor do clima."
   }
 }

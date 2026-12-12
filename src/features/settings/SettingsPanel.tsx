@@ -1,15 +1,34 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BackupSettings } from '@/features/backup/BackupSettings';
+import { GreetingSettings } from '@/features/greeting/GreetingSettings';
 import { WallpaperSettings } from '@/features/wallpaper/WallpaperSettings';
 import { Drawer } from '@/shared/components/Drawer';
 import { t } from '@/shared/i18n';
 import { Closing, usePresence } from '@/shared/presence';
 import { AppearanceSettings, DisplaySettings, SearchSettings } from './GeneralSettings';
+import { OPEN_SETTINGS_EVENT } from './openSettings';
 
 /** Engrenagem discreta no canto; abre o painel de configurações. */
 export function SettingsPanel() {
   const [open, setOpen] = useState(false);
   const { value: shown, closing } = usePresence(open);
+
+  // Outros pontos da página podem abrir o painel já no campo certo (ex.: "Definir cidade").
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      setOpen(true);
+      const focusId = (event as CustomEvent<string | undefined>).detail;
+      if (!focusId) return;
+      // Depois do showModal, que foca o primeiro botão do painel.
+      window.setTimeout(() => {
+        const field = document.getElementById(focusId);
+        field?.scrollIntoView({ block: 'center' });
+        field?.focus();
+      }, 50);
+    };
+    window.addEventListener(OPEN_SETTINGS_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen);
+  }, []);
 
   return (
     <>
@@ -27,6 +46,7 @@ export function SettingsPanel() {
           <Drawer title={t('settingsTitle')} onClose={() => setOpen(false)}>
             <div className="divide-panel-border flex flex-col divide-y [&>*]:py-6 [&>*:first-child]:pt-2">
               <AppearanceSettings />
+              <GreetingSettings />
               <WallpaperSettings />
               <SearchSettings />
               <DisplaySettings />
