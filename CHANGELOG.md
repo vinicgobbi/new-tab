@@ -1,3 +1,9 @@
+## v0.5.1 (2026-12-12)
+
+### Correções
+
+- **build**: restringe a varredura de classes do Tailwind a src
+
 ## v0.5.0 (2026-12-10)
 
 ### Novidades
