@@ -74,9 +74,23 @@ jobs:
         if: steps.bump.outputs.bumped == 'true'
         run: pnpm install --frozen-lockfile
 
-      - name: Build e zip (Chrome e Firefox)
+      # Gera o zip do Chrome, o do Firefox e o zip de código-fonte que o AMO pede.
+      - name: Build e zip (Chrome, Firefox e código-fonte)
         if: steps.bump.outputs.bumped == 'true'
         run: pnpm zip:all
+
+      # O AMO reconstrói o pacote a partir do código-fonte e recusa se o resultado diferir.
+      - name: Conferir que o código-fonte reproduz o pacote do Firefox
+        if: steps.bump.outputs.bumped == 'true'
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          dir="$(mktemp -d)"
+          unzip -q ".output/new-tab-${VERSION}-sources.zip" -d "$dir/src"
+          (cd "$dir/src" && pnpm install --frozen-lockfile && pnpm zip:firefox)
+          unzip -q "$dir/src/.output/new-tab-${VERSION}-firefox.zip" -d "$dir/rebuilt"
+          unzip -q ".output/new-tab-${VERSION}-firefox.zip" -d "$dir/release"
+          diff -r "$dir/rebuilt" "$dir/release"
 
       - name: Conferir versão (package.json = manifests = tag)
         if: steps.bump.outputs.bumped == 'true'
@@ -92,8 +106,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.bump.outputs.version }}
         run: |
+          cat >> release-notes.md <<EOF
+
+          ### Arquivos
+
+          | Arquivo | Para quê |
+          | --- | --- |
+          | \`new-tab-${VERSION}-chrome.zip\` | Enviar à Chrome Web Store (o Google assina no envio) ou carregar sem compactação. |
+          | \`new-tab-${VERSION}-firefox.zip\` | Enviar ao AMO para assinar (listada ou "por conta própria"). |
+          | \`new-tab-${VERSION}-sources.zip\` | Código-fonte pedido pelo AMO; reproduz o pacote do Firefox (ver README). |
+          EOF
           gh release create "v${VERSION}" \
             --title "v${VERSION}" \
             --notes-file release-notes.md \
             ".output/new-tab-${VERSION}-chrome.zip" \
-            ".output/new-tab-${VERSION}-firefox.zip"
+            ".output/new-tab-${VERSION}-firefox.zip" \
+            ".output/new-tab-${VERSION}-sources.zip"
