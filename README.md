@@ -30,7 +30,7 @@ pnpm dev:firefox    # Firefox com recarga automática
 | Script                                                 | O que faz                                                             |
 | ------------------------------------------------------ | --------------------------------------------------------------------- |
 | `pnpm build` / `pnpm build:firefox` / `pnpm build:all` | Build de produção em `.output/<navegador>-mv3`                        |
-| `pnpm zip:all`                                         | Gera os `.zip` de Chrome e Firefox em `.output/`                      |
+| `pnpm zip:all`                                         | Gera em `.output/` os `.zip` de Chrome e Firefox e o de código-fonte  |
 | `pnpm lint` · `pnpm compile` · `pnpm format:check`     | ESLint, type-check e Prettier                                         |
 | `pnpm verify-version [vX.Y.Z]`                         | Confere se `package.json`, manifests gerados e tag têm a mesma versão |
 
@@ -60,9 +60,11 @@ A cada push na `main`, o workflow [`release.yml`](.github/workflows/release.yml)
 1. ignora commits que começam com `bump:`, para não entrar em loop;
 2. roda `cz bump --yes`. Se nenhum commit justificar uma versão nova (só `docs:`, `chore:` etc.),
    encerra sem erro e sem release;
-3. faz o build e gera os `.zip` de Chrome e Firefox;
+3. faz o build e gera os `.zip` de Chrome, Firefox e código-fonte, e confere que o código-fonte
+   reconstrói exatamente o pacote do Firefox (o AMO exige isso);
 4. dá push do commit de bump e da tag `vX.Y.Z`;
-5. cria a GitHub Release com o trecho do CHANGELOG e os dois `.zip`.
+5. cria a GitHub Release com o trecho do CHANGELOG e os três `.zip`, prontos para assinar
+   (veja [Assinar e instalar](#assinar-e-instalar)).
 
 Enquanto a versão estiver em `0.x`, `feat:` sobe o minor e `fix:` sobe o patch.
 
@@ -76,3 +78,61 @@ O `GITHUB_TOKEN` padrão não consegue dar push numa branch protegida. Nesse cas
 
 O workflow usa `RELEASE_TOKEN` quando ele existe e cai para o `GITHUB_TOKEN` quando não existe.
 Um push feito com PAT dispara workflows, mas o commit `bump:` é ignorado pelo filtro do passo 1.
+
+## Assinar e instalar
+
+Cada release traz tudo o que as lojas pedem:
+
+| Arquivo                     | Uso                                                       |
+| --------------------------- | --------------------------------------------------------- |
+| `new-tab-X.Y.Z-chrome.zip`  | Pacote para a Chrome Web Store                            |
+| `new-tab-X.Y.Z-firefox.zip` | Pacote para o AMO (addons.mozilla.org)                    |
+| `new-tab-X.Y.Z-sources.zip` | Código-fonte que o AMO pede, porque o código é empacotado |
+
+### Firefox
+
+O Firefox estável só instala de forma permanente extensões assinadas pela Mozilla.
+
+1. Em addons.mozilla.org, abra o _Developer Hub_ → _Enviar um novo complemento_.
+2. Escolha **Por conta própria** para assinar só para você (não listada), ou **Neste site** para
+   publicar na loja.
+3. Envie o `new-tab-X.Y.Z-firefox.zip`. Quando perguntarem se é preciso enviar código-fonte,
+   responda **sim** e envie o `new-tab-X.Y.Z-sources.zip`.
+4. Na versão não listada, a revisão é automática. Baixe o `.xpi` assinado e abra no Firefox
+   (`about:addons` → engrenagem → _Instalar de um arquivo_).
+5. Na primeira nova aba, escolha **Manter alterações** para que a extensão assuma a página.
+
+Uma extensão não listada não se atualiza sozinha: a cada versão, envie a nova versão no mesmo
+complemento e instale o `.xpi` novo. O ID fixo (`newtab@vinicgobbi.dev.br`) mantém os dados.
+
+No Developer Edition, Nightly e ESR também é possível instalar sem assinatura, com
+`xpinstall.signatures.required = false` em `about:config`.
+
+### Chrome
+
+O Chrome não instala extensões de fora da Chrome Web Store de forma permanente (exceto por
+política corporativa); o Google assina o pacote no envio.
+
+1. Crie uma conta no _Chrome Web Store Developer Dashboard_ (há uma taxa única de registro).
+2. _Novo item_ → envie o `new-tab-X.Y.Z-chrome.zip`.
+3. Para uso próprio, defina a visibilidade como **Não listado** (só quem tem o link instala) ou
+   **Particular**. Preencha a justificativa de cada permissão; os textos da seção
+   [Permissões](#permissões) servem.
+
+Sem a loja, o caminho é _Carregar sem compactação_ com o zip extraído (veja
+[Carregar a extensão descompactada](#carregar-a-extensão-descompactada)).
+
+### Build a partir do código-fonte (revisores do AMO)
+
+Requisitos: Linux ou macOS, Node 24 e pnpm 12.26.0 (fixado em `packageManager`; com Corepack,
+`corepack enable` instala a versão certa).
+
+```sh
+unzip new-tab-X.Y.Z-sources.zip -d new-tab && cd new-tab
+pnpm install --frozen-lockfile
+pnpm zip:firefox
+```
+
+O resultado fica em `.output/firefox-mv3/` (e zipado em `.output/new-tab-X.Y.Z-firefox.zip`),
+idêntico ao pacote enviado. O código vem de `src/` e `public/`; o bundle é gerado por WXT/Vite,
+sem ofuscação.
