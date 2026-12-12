@@ -16,6 +16,11 @@ As duas permissões de favicons servem para ler a resposta dos serviços, que n�
 CORS. Assim a extensão identifica quando um site não tem ícone e guarda uma cópia local reduzida,
 evitando requisições a cada nova aba.
 
+No Firefox, uma permissão de host nova que chega numa atualização não é concedida sozinha. Sem a
+do Google, a extensão usa só o DuckDuckGo e mostra no painel de configurações o aviso **Ícones sem
+permissão**, com o botão **Permitir acesso**. Também dá para conceder em `about:addons` → extensão
+→ _Permissões_.
+
 A substituição da nova aba (`chrome_url_overrides`) e o IndexedDB, usado para as imagens de
 wallpaper enviadas, não exigem permissão. As únicas requisições externas são:
 
