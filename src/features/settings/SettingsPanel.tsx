@@ -5,6 +5,7 @@ import { WallpaperSettings } from '@/features/wallpaper/WallpaperSettings';
 import { Drawer } from '@/shared/components/Drawer';
 import { t } from '@/shared/i18n';
 import { Closing, usePresence } from '@/shared/presence';
+import { FaviconAccessNotice } from './FaviconAccessNotice';
 import { AppearanceSettings, DisplaySettings, SearchSettings } from './GeneralSettings';
 import { OPEN_SETTINGS_EVENT } from './openSettings';
 
@@ -45,6 +46,7 @@ export function SettingsPanel() {
         <Closing value={closing}>
           <Drawer title={t('settingsTitle')} onClose={() => setOpen(false)}>
             <div className="divide-panel-border flex flex-col divide-y [&>*]:py-6 [&>*:first-child]:pt-2">
+              <FaviconAccessNotice />
               <AppearanceSettings />
               <GreetingSettings />
               <WallpaperSettings />
