@@ -708,5 +708,17 @@
   "showWeather": {
     "message": "Mostrar clima",
     "description": "Interruptor do clima."
+  },
+  "faviconAccessTitle": {
+    "message": "Ícones sem permissão",
+    "description": "Título do aviso de permissão dos serviços de ícones."
+  },
+  "faviconAccessBody": {
+    "message": "Para mostrar os ícones dos favoritos e dos buscadores com precisão, a extensão precisa de acesso aos serviços de ícones do Google e do DuckDuckGo.",
+    "description": "Explicação do aviso de permissão dos ícones."
+  },
+  "faviconAccessGrant": {
+    "message": "Permitir acesso",
+    "description": "Botão que pede a permissão dos serviços de ícones."
   }
 }

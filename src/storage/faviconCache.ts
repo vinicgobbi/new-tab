@@ -14,6 +14,12 @@ export interface FaviconEntry {
   /** Data URL do ícone, ou null quando o serviço não tem ícone para o site. */
   data: string | null;
   fetchedAt: number;
+  /**
+   * false quando o Google não pôde ser consultado (sem permissão ou fora do ar) e o
+   * ícone veio só do DuckDuckGo: com o Google disponível de novo, a entrada é refeita.
+   * Ausente em entradas antigas = consultou o Google.
+   */
+  viaGoogle?: boolean;
 }
 
 let entries: Record<string, FaviconEntry> = load();
@@ -26,8 +32,11 @@ export function isFresh(entry: FaviconEntry): boolean {
   return Date.now() - entry.fetchedAt < (entry.data ? HIT_TTL_MS : MISS_TTL_MS);
 }
 
-export function setCachedFavicon(key: string, data: string | null): void {
-  entries = { ...entries, [key]: { data, fetchedAt: Date.now() } };
+export function setCachedFavicon(key: string, data: string | null, viaGoogle: boolean): void {
+  entries = {
+    ...entries,
+    [key]: { data, fetchedAt: Date.now(), ...(!viaGoogle && { viaGoogle: false }) },
+  };
   save();
 }
 
