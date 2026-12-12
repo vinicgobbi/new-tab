@@ -24,6 +24,9 @@ wallpaper enviadas, não exigem permissão. As únicas requisições externas s�
   (`https://docs.google.com/spreadsheets`), nunca o endereço completo. Favoritos com ícone
   escolhido à mão (imagem ou inicial) não fazem requisição;
 - a pesquisa;
+- o clima, se você definir uma cidade: a busca de cidade envia o nome digitado à Open-Meteo, e
+  o clima envia só as coordenadas da cidade escolhida, a cada 30 minutos no máximo. A Open-Meteo
+  libera CORS, então não precisa de permissão;
 - o wallpaper por URL, se você escolher.
 
 ## Desenvolvimento
