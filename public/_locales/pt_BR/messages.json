@@ -491,6 +491,22 @@
     "message": "Motor padrão",
     "description": "Rótulo da escolha de motor de pesquisa."
   },
+  "settingsSort": {
+    "message": "Ordem",
+    "description": "Seção da ordem das categorias e dos favoritos."
+  },
+  "sortCategories": {
+    "message": "Categorias em ordem alfabética",
+    "description": "Switch da ordem automática das abas."
+  },
+  "sortBookmarks": {
+    "message": "Favoritos em ordem alfabética",
+    "description": "Switch da ordem automática dos favoritos."
+  },
+  "sortHint": {
+    "message": "Novos itens já entram no lugar certo. Enquanto estiver ligada, não dá para arrastar; ao desligar, volta a ordem que você tinha arrumado.",
+    "description": "Dica da seção de ordem."
+  },
   "settingsDisplay": {
     "message": "Mostrar na tela",
     "description": "Seção de visibilidade dos elementos."

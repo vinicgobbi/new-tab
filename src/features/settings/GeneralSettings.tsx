@@ -89,6 +89,20 @@ export function SearchSettings() {
   );
 }
 
+export function SortSettings() {
+  const [{ sort }, update] = useUpdate();
+  const set = (key: keyof Settings['sort']) => (checked: boolean) =>
+    update((current) => ({ ...current, sort: { ...current.sort, [key]: checked } }));
+
+  return (
+    <SettingsSection title={t('settingsSort')}>
+      <Switch label={t('sortCategories')} checked={sort.categories} onChange={set('categories')} />
+      <Switch label={t('sortBookmarks')} checked={sort.bookmarks} onChange={set('bookmarks')} />
+      <p className="text-sm opacity-70">{t('sortHint')}</p>
+    </SettingsSection>
+  );
+}
+
 export function DisplaySettings() {
   const [settings, update] = useUpdate();
   const { visibility } = settings;

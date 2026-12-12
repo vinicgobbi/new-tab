@@ -6,7 +6,12 @@ import { Drawer } from '@/shared/components/Drawer';
 import { t } from '@/shared/i18n';
 import { Closing, usePresence } from '@/shared/presence';
 import { FaviconAccessNotice } from './FaviconAccessNotice';
-import { AppearanceSettings, DisplaySettings, SearchSettings } from './GeneralSettings';
+import {
+  AppearanceSettings,
+  DisplaySettings,
+  SearchSettings,
+  SortSettings,
+} from './GeneralSettings';
 import { OPEN_SETTINGS_EVENT } from './openSettings';
 
 /** Engrenagem discreta no canto; abre o painel de configurações. */
@@ -51,6 +56,7 @@ export function SettingsPanel() {
               <GreetingSettings />
               <WallpaperSettings />
               <SearchSettings />
+              <SortSettings />
               <DisplaySettings />
               <BackupSettings />
             </div>

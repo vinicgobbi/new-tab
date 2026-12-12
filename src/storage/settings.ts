@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   greeting: { name: '' },
   weather: { city: null },
+  sort: { categories: false, bookmarks: false },
   visibility: { search: true, bookmarks: true, categoryTabs: true, greeting: true, weather: true },
 };
 
@@ -190,6 +191,7 @@ export function normalizeSettings(raw: unknown): Settings {
     wallpaper: normalizeWallpaper(raw.wallpaper),
     greeting: { name: normalizeName(isRecord(raw.greeting) ? raw.greeting.name : undefined) },
     weather: { city: normalizeCity(isRecord(raw.weather) ? raw.weather.city : undefined) },
+    sort: normalizeSort(raw.sort),
     visibility: {
       search: pickBool('search'),
       bookmarks: pickBool('bookmarks'),
@@ -197,6 +199,14 @@ export function normalizeSettings(raw: unknown): Settings {
       greeting: pickBool('greeting'),
       weather: pickBool('weather'),
     },
+  };
+}
+
+function normalizeSort(raw: unknown): Settings['sort'] {
+  const sort = isRecord(raw) ? raw : {};
+  return {
+    categories: sort.categories === true,
+    bookmarks: sort.bookmarks === true,
   };
 }
 

@@ -18,6 +18,8 @@ interface CategoryTabsProps {
   categories: Category[];
   activeId: ID;
   panelId: string;
+  /** Falso com a ordem alfabética ligada: sem arrastar nem "Mover para...". */
+  reorderable: boolean;
   onSelect: (id: ID) => void;
   onMove: (id: ID, toIndex: number) => void;
   onCreate: () => void;
@@ -30,10 +32,10 @@ export const tabId = (id: ID) => `category-tab-${id}`;
 /**
  * Abas de categoria. Teclado: setas/Home/End trocam de aba (padrão tablist);
  * a reordenação por teclado fica no menu ("Mover para a esquerda/direita"),
- * e com o mouse basta arrastar a pílula.
+ * e com o mouse basta arrastar a pílula. Em ordem alfabética, nada disso aparece.
  */
 export function CategoryTabs(props: CategoryTabsProps) {
-  const { categories, activeId, onSelect, onMove } = props;
+  const { categories, activeId, reorderable, onSelect, onMove } = props;
   // Só ponteiro: o teclado nas abas é reservado à navegação do tablist.
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const activeIndex = categories.findIndex((c) => c.id === activeId);
@@ -126,6 +128,7 @@ export function CategoryTabs(props: CategoryTabsProps) {
                 selected={category.id === activeId}
                 // Durante o arraste a aba ativa leva o próprio fundo (o indicador some).
                 ownBackground={dragging}
+                reorderable={reorderable}
                 panelId={props.panelId}
                 onSelect={onSelect}
               />
@@ -142,16 +145,20 @@ export function CategoryTabs(props: CategoryTabsProps) {
             buttonClassName={iconButtonClass}
             items={[
               { label: t('renameCategory'), onSelect: () => props.onRename(active) },
-              {
-                label: t('moveCategoryLeft'),
-                disabled: activeIndex <= 0,
-                onSelect: () => onMove(active.id, activeIndex - 1),
-              },
-              {
-                label: t('moveCategoryRight'),
-                disabled: activeIndex >= categories.length - 1,
-                onSelect: () => onMove(active.id, activeIndex + 1),
-              },
+              ...(reorderable
+                ? [
+                    {
+                      label: t('moveCategoryLeft'),
+                      disabled: activeIndex <= 0,
+                      onSelect: () => onMove(active.id, activeIndex - 1),
+                    },
+                    {
+                      label: t('moveCategoryRight'),
+                      disabled: activeIndex >= categories.length - 1,
+                      onSelect: () => onMove(active.id, activeIndex + 1),
+                    },
+                  ]
+                : []),
               { label: t('deleteCategory'), danger: true, onSelect: () => props.onDelete(active) },
             ]}
           />
@@ -177,17 +184,20 @@ function CategoryTab({
   category,
   selected,
   ownBackground,
+  reorderable,
   panelId,
   onSelect,
 }: {
   category: Category;
   selected: boolean;
   ownBackground: boolean;
+  reorderable: boolean;
   panelId: string;
   onSelect: (id: ID) => void;
 }) {
   const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({
     id: category.id,
+    disabled: !reorderable,
     animateLayoutChanges,
   });
   return (

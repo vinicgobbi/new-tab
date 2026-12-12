@@ -57,6 +57,11 @@ export interface Settings {
   /** Nome usado na saudação ("Boa tarde, Nome"); vazio = só a saudação. */
   greeting: { name: string };
   weather: { city: WeatherCity | null };
+  /**
+   * Ordem alfabética automática. Só muda a exibição: a ordem manual continua salva
+   * e volta quando a opção é desligada.
+   */
+  sort: { categories: boolean; bookmarks: boolean };
   visibility: {
     search: boolean;
     bookmarks: boolean;
