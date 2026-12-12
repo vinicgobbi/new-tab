@@ -1,9 +1,33 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { getCachedFavicon, isFresh, setCachedFavicon } from '@/storage/faviconCache';
 
-/** Serviço de favicons do DuckDuckGo (favoritos e motores): única requisição externa além da pesquisa. */
-const faviconServiceUrl = (hostname: string) => `https://icons.duckduckgo.com/ip3/${hostname}.ico`;
+/*
+ * Serviços de favicons (únicas requisições externas além da pesquisa):
+ * 1. Google: olha a página, então acerta subdomínios e apps no mesmo domínio
+ *    (Gmail, Drive, Documentos × Planilhas). Recebe só origem + primeiro trecho do caminho.
+ * 2. DuckDuckGo: reserva quando o Google não tem ícone; olha só o domínio.
+ */
+const googleFaviconUrl = (page: string) =>
+  `https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=64&url=${encodeURIComponent(page)}`;
+const duckDuckGoFaviconUrl = (hostname: string) =>
+  `https://icons.duckduckgo.com/ip3/${hostname}.ico`;
 const MAX_SIZE = 64;
+
+/**
+ * Chave do cache e página consultada: origem + primeiro trecho do caminho
+ * (`https://docs.google.com/spreadsheets`). Nunca o endereço completo, que pode ter
+ * IDs de documentos ou outros dados pessoais.
+ */
+export function faviconKey(url: string): string | null {
+  try {
+    const { origin, pathname, protocol } = new URL(url);
+    if (protocol !== 'http:' && protocol !== 'https:') return null;
+    const segment = pathname.split('/')[1];
+    return segment ? `${origin}/${segment}` : origin;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * - `undefined`: ainda não se sabe (primeira busca em andamento);
@@ -17,42 +41,48 @@ const inflight = new Set<string>();
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
-function snapshot(hostname: string): FaviconState {
-  if (memory.has(hostname)) return memory.get(hostname);
-  return getCachedFavicon(hostname)?.data;
+function snapshot(key: string): FaviconState {
+  if (memory.has(key)) return memory.get(key);
+  return getCachedFavicon(key)?.data;
 }
 
-/** Busca (ou revalida) o ícone, deduplicando requisições do mesmo host. */
-function ensure(hostname: string): void {
-  const cached = getCachedFavicon(hostname);
-  if ((cached && isFresh(cached)) || inflight.has(hostname)) return;
-  inflight.add(hostname);
-  fetchFavicon(hostname)
+/** Busca (ou revalida) o ícone, deduplicando requisições da mesma chave. */
+function ensure(key: string): void {
+  const cached = getCachedFavicon(key);
+  if ((cached && isFresh(cached)) || inflight.has(key)) return;
+  inflight.add(key);
+  fetchFavicon(key)
     .then((data) => {
-      setCachedFavicon(hostname, data);
-      memory.set(hostname, data);
+      setCachedFavicon(key, data);
+      memory.set(key, data);
     })
     .catch(() => {
       // Erro de rede (ex.: offline): não grava nada, para tentar de novo na próxima aba.
-      if (!cached) memory.set(hostname, null);
+      if (!cached) memory.set(key, null);
     })
     .finally(() => {
-      inflight.delete(hostname);
+      inflight.delete(key);
       notify();
     });
 }
 
+/** Google primeiro; se ele não tiver ícone, o DuckDuckGo; se nenhum tiver, null. */
+async function fetchFavicon(key: string): Promise<string | null> {
+  return (
+    (await fetchIcon(googleFaviconUrl(`${key}/`))) ??
+    (await fetchIcon(duckDuckGoFaviconUrl(new URL(key).hostname)))
+  );
+}
+
 /**
- * A permissão de host para icons.duckduckgo.com permite ler a resposta (sem CORS):
- * assim distinguimos o 404 "sem ícone" do ícone real e guardamos uma cópia reduzida.
+ * As permissões de host dos dois serviços permitem ler a resposta (eles não enviam CORS):
+ * assim distinguimos o 404 "sem ícone" (que vem com uma imagem genérica) do ícone real
+ * e guardamos uma cópia reduzida.
  */
-async function fetchFavicon(hostname: string): Promise<string | null> {
-  const response = await fetch(faviconServiceUrl(hostname), {
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-  });
+async function fetchIcon(serviceUrl: string): Promise<string | null> {
+  const response = await fetch(serviceUrl, { credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`Favicon ${hostname}: HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`Favicon: HTTP ${response.status}`);
   return toSmallDataUrl(await response.blob());
 }
 
@@ -81,22 +111,17 @@ async function toSmallDataUrl(blob: Blob): Promise<string> {
 }
 
 export function useFavicon(url: string): FaviconState {
-  let hostname = '';
-  try {
-    hostname = new URL(url).hostname;
-  } catch {
-    // URL inválida: sem ícone.
-  }
+  const key = faviconKey(url);
 
   const subscribe = useCallback((listener: () => void) => {
     listeners.add(listener);
     return () => listeners.delete(listener);
   }, []);
-  const state = useSyncExternalStore(subscribe, () => (hostname ? snapshot(hostname) : null));
+  const state = useSyncExternalStore(subscribe, () => (key ? snapshot(key) : null));
 
   useEffect(() => {
-    if (hostname) ensure(hostname);
-  }, [hostname]);
+    if (key) ensure(key);
+  }, [key]);
 
   return state;
 }
