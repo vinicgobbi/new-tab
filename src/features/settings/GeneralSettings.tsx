@@ -1,6 +1,6 @@
-import { useId, type ReactNode } from 'react';
+import { Fragment, useId, type ReactNode } from 'react';
 import { EngineIcon } from '@/features/search/EngineIcon';
-import { SEARCH_ENGINES } from '@/features/search/engines';
+import { SEARCH_ENGINES, startsSecondaryGroup } from '@/features/search/engines';
 import { Segmented } from '@/shared/components/Segmented';
 import { Switch } from '@/shared/components/Switch';
 import { t } from '@/shared/i18n';
@@ -53,34 +53,36 @@ export function SearchSettings() {
     <SettingsSection title={t('settingsSearch')}>
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-2 text-sm font-medium">{t('defaultEngine')}</legend>
-        {SEARCH_ENGINES.map((engine) => (
-          <label
-            key={engine.id}
-            className="hover:bg-panel-hover has-checked:bg-panel-hover has-focus-visible:outline-panel-text -mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-[0.9375rem] has-focus-visible:outline-2"
-          >
-            <input
-              type="radio"
-              name={name}
-              value={engine.id}
-              checked={settings.searchEngine === engine.id}
-              onChange={() => update((current) => ({ ...current, searchEngine: engine.id }))}
-              className="sr-only"
-            />
-            <EngineIcon engine={engine} />
-            <span className="flex-1">{engine.name}</span>
-            {settings.searchEngine === engine.id && (
-              <svg aria-hidden viewBox="0 0 16 16" className="text-accent size-4">
-                <path
-                  d="M3 8.5l3 3 7-7"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+        {SEARCH_ENGINES.map((engine, index) => (
+          <Fragment key={engine.id}>
+            {startsSecondaryGroup(index) && (
+              <hr aria-hidden className="border-panel-border my-1.5" />
             )}
-          </label>
+            <label className="hover:bg-panel-hover has-checked:bg-panel-hover has-focus-visible:outline-panel-text -mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-[0.9375rem] has-focus-visible:outline-2">
+              <input
+                type="radio"
+                name={name}
+                value={engine.id}
+                checked={settings.searchEngine === engine.id}
+                onChange={() => update((current) => ({ ...current, searchEngine: engine.id }))}
+                className="sr-only"
+              />
+              <EngineIcon engine={engine} />
+              <span className="flex-1">{engine.name}</span>
+              {settings.searchEngine === engine.id && (
+                <svg aria-hidden viewBox="0 0 16 16" className="text-accent size-4">
+                  <path
+                    d="M3 8.5l3 3 7-7"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
+            </label>
+          </Fragment>
         ))}
       </fieldset>
     </SettingsSection>

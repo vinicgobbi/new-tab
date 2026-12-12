@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { t } from '@/shared/i18n';
 import { usePresence } from '@/shared/presence';
 import { EngineIcon } from './EngineIcon';
-import { SEARCH_ENGINES, getEngine, type SearchEngineId } from './engines';
+import { SEARCH_ENGINES, getEngine, startsSecondaryGroup, type SearchEngineId } from './engines';
 
 interface EnginePickerProps {
   value: SearchEngineId;
@@ -135,32 +135,36 @@ export function EnginePicker({ value, onChange }: EnginePickerProps) {
           {SEARCH_ENGINES.map((engine, index) => {
             const selected = engine.id === value;
             return (
-              <li
-                key={engine.id}
-                id={optionId(index)}
-                role="option"
-                aria-selected={selected}
-                onPointerMove={() => setActiveIndex(index)}
-                onClick={() => choose(index)}
-                className={`mx-1.5 flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-[0.9375rem] ${
-                  index === activeIndex ? 'bg-panel-hover' : ''
-                }`}
-              >
-                <EngineIcon engine={engine} />
-                <span className="flex-1">{engine.name}</span>
-                {selected && (
-                  <svg aria-hidden viewBox="0 0 16 16" className="size-4 text-accent">
-                    <path
-                      d="M3 8.5l3 3 7-7"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+              <Fragment key={engine.id}>
+                {startsSecondaryGroup(index) && (
+                  <li role="presentation" className="bg-panel-border mx-3 my-1.5 h-px" />
                 )}
-              </li>
+                <li
+                  id={optionId(index)}
+                  role="option"
+                  aria-selected={selected}
+                  onPointerMove={() => setActiveIndex(index)}
+                  onClick={() => choose(index)}
+                  className={`mx-1.5 flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-[0.9375rem] ${
+                    index === activeIndex ? 'bg-panel-hover' : ''
+                  }`}
+                >
+                  <EngineIcon engine={engine} />
+                  <span className="flex-1">{engine.name}</span>
+                  {selected && (
+                    <svg aria-hidden viewBox="0 0 16 16" className="size-4 text-accent">
+                      <path
+                        d="M3 8.5l3 3 7-7"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                </li>
+              </Fragment>
             );
           })}
         </ul>
