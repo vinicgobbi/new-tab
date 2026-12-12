@@ -1,3 +1,10 @@
+## v0.7.0 (2026-12-12)
+
+### Novidades
+
+- **bookmarks**: adiciona ordem alfabética automática de categorias e favoritos
+- **search**: adiciona o GitHub e destaca Google, DuckDuckGo e GitHub
+
 ## v0.6.1 (2026-12-12)
 
 ### Correções
