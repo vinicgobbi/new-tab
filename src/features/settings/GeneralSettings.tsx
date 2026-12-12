@@ -8,7 +8,7 @@ import { notifySaveError } from '@/shared/notices';
 import type { Settings } from '@/types/models';
 import { useSettings } from './useSettings';
 
-function useUpdate() {
+export function useUpdate() {
   const [settings, updateSettings] = useSettings();
   const update = (recipe: (current: Settings) => Settings) =>
     void updateSettings(recipe).catch(notifySaveError);
@@ -95,6 +95,8 @@ export function DisplaySettings() {
 
   return (
     <SettingsSection title={t('settingsDisplay')}>
+      <Switch label={t('showGreeting')} checked={visibility.greeting} onChange={set('greeting')} />
+      <Switch label={t('showWeather')} checked={visibility.weather} onChange={set('weather')} />
       <Switch label={t('showSearch')} checked={visibility.search} onChange={set('search')} />
       <Switch
         label={t('showBookmarks')}

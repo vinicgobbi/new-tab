@@ -6,16 +6,28 @@ navegador: sem servidor, analytics ou rastreamento.
 
 ## Permissões
 
-| Permissão                        | Motivo                                                                                                                                                                                                  |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `storage`                        | Guardar configurações e favoritos (`storage.sync`) e o estado da interface (`storage.local`).                                                                                                           |
-| `https://icons.duckduckgo.com/*` | Ler a resposta do serviço de favicons, que não envia cabeçalhos CORS. Assim a extensão identifica quando um site não tem ícone e guarda uma cópia local reduzida, evitando requisições a cada nova aba. |
+| Permissão                        | Motivo                                                                                                                                              |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storage`                        | Guardar configurações e favoritos (`storage.sync`) e o estado da interface (`storage.local`).                                                       |
+| `https://t0.gstatic.com/*`       | Serviço de favicons do Google, o principal: olha a página, então acerta subdomínios e apps no mesmo domínio (Gmail, Drive, Documentos × Planilhas). |
+| `https://icons.duckduckgo.com/*` | Serviço de favicons do DuckDuckGo, a reserva quando o Google não tem ícone.                                                                         |
+
+As duas permissões de favicons servem para ler a resposta dos serviços, que não enviam cabeçalhos
+CORS. Assim a extensão identifica quando um site não tem ícone e guarda uma cópia local reduzida,
+evitando requisições a cada nova aba.
 
 A substituição da nova aba (`chrome_url_overrides`) e o IndexedDB, usado para as imagens de
-wallpaper enviadas, não exigem permissão. As únicas requisições externas são os favicons dos
-favoritos e dos motores de pesquisa (`icons.duckduckgo.com`, só na primeira vez de cada site e
-depois a cada 30 dias), a pesquisa e,
-se você escolher, o wallpaper por URL.
+wallpaper enviadas, não exigem permissão. As únicas requisições externas são:
+
+- os favicons dos favoritos e dos motores de pesquisa, só na primeira vez de cada site e depois a
+  cada 30 dias. O serviço recebe a origem e o primeiro trecho do caminho
+  (`https://docs.google.com/spreadsheets`), nunca o endereço completo. Favoritos com ícone
+  escolhido à mão (imagem ou inicial) não fazem requisição;
+- a pesquisa;
+- o clima, se você definir uma cidade: a busca de cidade envia o nome digitado à Open-Meteo, e
+  o clima envia só as coordenadas da cidade escolhida, a cada 30 minutos no máximo. A Open-Meteo
+  libera CORS, então não precisa de permissão;
+- o wallpaper por URL, se você escolher.
 
 ## Desenvolvimento
 

@@ -19,7 +19,7 @@ type DialogState =
   | null;
 
 export function Bookmarks({ showTabs }: { showTabs: boolean }) {
-  const { categories, bookmarks } = useBookmarks();
+  const { categories, bookmarks, icons } = useBookmarks();
   const [active, setActive] = useActiveCategory();
   const [dialogState, setDialog] = useState<DialogState>(null);
   // O último diálogo continua montado durante a animação de saída.
@@ -66,6 +66,7 @@ export function Bookmarks({ showTabs }: { showTabs: boolean }) {
       >
         <BookmarkGrid
           bookmarks={list}
+          icons={icons}
           onReorder={(from, to) =>
             active && reorderBookmark(active.id, from, to).catch(notifySaveError)
           }
@@ -81,6 +82,7 @@ export function Bookmarks({ showTabs }: { showTabs: boolean }) {
             categories={categories}
             defaultCategoryId={active?.id ?? null}
             bookmark={dialog.kind === 'editBookmark' ? dialog.bookmark : undefined}
+            customIcon={dialog.kind === 'editBookmark' ? icons[dialog.bookmark.id] : undefined}
             onClose={close}
             onSaved={setActive}
           />

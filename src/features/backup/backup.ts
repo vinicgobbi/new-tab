@@ -27,7 +27,8 @@ export interface ParsedBackup {
 // --- Exportar ---------------------------------------------------------------
 
 export function createBackup(): BackupFile {
-  const { categories, bookmarks } = bookmarksStore.getSnapshot();
+  const { categories, bookmarks, icons } = bookmarksStore.getSnapshot();
+  const list = categories.flatMap((category) => bookmarks[category.id] ?? []);
   return {
     format: FORMAT,
     schemaVersion: SCHEMA_VERSION,
@@ -36,7 +37,13 @@ export function createBackup(): BackupFile {
     settings: settingsStore.getSnapshot(),
     categories,
     // Lista plana na ordem das categorias e, dentro delas, na ordem dos favoritos.
-    bookmarks: categories.flatMap((category) => bookmarks[category.id] ?? []),
+    bookmarks: list,
+    icons: Object.fromEntries(
+      list.flatMap((b) => {
+        const icon = icons[b.id];
+        return b.icon === 'custom' && icon ? [[b.id, icon] as const] : [];
+      }),
+    ),
   };
 }
 
@@ -80,7 +87,12 @@ export function parseBackup(text: string): ParsedBackup {
     const categoryId = (item as Partial<Bookmark> | null)?.categoryId;
     if (typeof categoryId === 'string') (grouped[categoryId] ??= []).push(item);
   }
-  const state = normalizeBookmarksState({ categories: backup.categories, bookmarks: grouped });
+  const state = normalizeBookmarksState({
+    categories: backup.categories,
+    bookmarks: grouped,
+    // Backups antigos não têm ícones: os favoritos voltam no automático.
+    icons: backup.icons,
+  });
 
   return {
     settings: normalizeSettings(backup.settings),

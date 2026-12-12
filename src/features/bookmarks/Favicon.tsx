@@ -1,9 +1,22 @@
 import { hostnameOf } from '@/storage/bookmarks';
 import { useFavicon } from '@/shared/useFavicon';
+import type { BookmarkIcon } from '@/types/models';
 
-/** Favicon sobre uma placa clara; sem ícone disponível, mostra a inicial do site. */
-export function Favicon({ url, title }: { url: string; title: string }) {
-  const icon = useFavicon(url);
+interface FaviconProps {
+  url: string;
+  title: string;
+  /** Modo escolhido à mão; ausente = favicon automático do site. */
+  mode?: BookmarkIcon;
+  /** Imagem do modo `custom` (pode ainda não ter sincronizado: aí vale o automático). */
+  image?: string | null;
+}
+
+/** Ícone sobre uma placa clara; sem ícone disponível, mostra a inicial do site. */
+export function Favicon({ url, title, mode, image }: FaviconProps) {
+  const custom = mode === 'custom' && image ? image : null;
+  // Só busca na rede no modo automático.
+  const automatic = useFavicon(mode === 'letter' || custom ? '' : url);
+  const icon = mode === 'letter' ? null : (custom ?? automatic);
   const initial = (title || hostnameOf(url)).trim().charAt(0).toUpperCase();
 
   return (

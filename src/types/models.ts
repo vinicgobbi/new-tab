@@ -10,12 +10,20 @@ export interface Category {
   createdAt: number;
 }
 
+/**
+ * Ícone escolhido à mão. Ausente = automático (favicon do site).
+ * - `letter`: só a inicial;
+ * - `custom`: imagem enviada, guardada à parte (chave `icon:<id>` no storage.sync).
+ */
+export type BookmarkIcon = 'letter' | 'custom';
+
 export interface Bookmark {
   id: ID;
   categoryId: ID;
   title: string;
   url: string;
   createdAt: number;
+  icon?: BookmarkIcon;
 }
 
 export type WallpaperSource =
@@ -32,12 +40,30 @@ export interface WallpaperSettings {
   blur: number;
 }
 
+/** Cidade escolhida para o clima (resultado da busca da Open-Meteo). */
+export interface WeatherCity {
+  name: string;
+  /** Estado/região e país, para diferenciar cidades homônimas. */
+  region: string;
+  latitude: number;
+  longitude: number;
+}
+
 export interface Settings {
   schemaVersion: 1;
   theme: 'light' | 'dark' | 'system';
   searchEngine: SearchEngineId;
   wallpaper: WallpaperSettings;
-  visibility: { search: boolean; bookmarks: boolean; categoryTabs: boolean };
+  /** Nome usado na saudação ("Boa tarde, Nome"); vazio = só a saudação. */
+  greeting: { name: string };
+  weather: { city: WeatherCity | null };
+  visibility: {
+    search: boolean;
+    bookmarks: boolean;
+    categoryTabs: boolean;
+    greeting: boolean;
+    weather: boolean;
+  };
 }
 
 /** Estado de interface local ao dispositivo (storage.local, não sincroniza). */
@@ -53,4 +79,6 @@ export interface BackupFile {
   settings: Settings;
   categories: Category[];
   bookmarks: Bookmark[];
+  /** Imagens dos ícones escolhidos à mão (data URL), por id do favorito. */
+  icons?: Record<ID, string>;
 }

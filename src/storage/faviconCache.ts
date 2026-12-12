@@ -2,8 +2,11 @@
  * Cache de favicons no localStorage. É síncrono de propósito: a nova aba já
  * pinta os ícones no primeiro quadro, sem esperar storage assíncrono nem rede.
  * Os ícones são guardados reduzidos (PNG de até 64 px), então ocupam poucos KB.
+ * Chaves: origem + primeiro trecho do caminho (ver faviconKey).
  */
-const CACHE_KEY = 'newtab:favicons';
+const CACHE_KEY = 'newtab:favicons:v2';
+/** v1 guardava por domínio, só do DuckDuckGo (ícones errados em subdomínios): descartado. */
+const LEGACY_KEYS = ['newtab:favicons'];
 const HIT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const MISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -15,21 +18,22 @@ export interface FaviconEntry {
 
 let entries: Record<string, FaviconEntry> = load();
 
-export function getCachedFavicon(hostname: string): FaviconEntry | undefined {
-  return entries[hostname];
+export function getCachedFavicon(key: string): FaviconEntry | undefined {
+  return entries[key];
 }
 
 export function isFresh(entry: FaviconEntry): boolean {
   return Date.now() - entry.fetchedAt < (entry.data ? HIT_TTL_MS : MISS_TTL_MS);
 }
 
-export function setCachedFavicon(hostname: string, data: string | null): void {
-  entries = { ...entries, [hostname]: { data, fetchedAt: Date.now() } };
+export function setCachedFavicon(key: string, data: string | null): void {
+  entries = { ...entries, [key]: { data, fetchedAt: Date.now() } };
   save();
 }
 
 function load(): Record<string, FaviconEntry> {
   try {
+    LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
     const raw: unknown = JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}');
     return typeof raw === 'object' && raw !== null ? (raw as Record<string, FaviconEntry>) : {};
   } catch {

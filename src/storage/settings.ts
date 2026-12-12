@@ -1,5 +1,5 @@
 import { DEFAULT_ENGINE_ID, isEngineId } from '@/features/search/engines';
-import type { Settings, WallpaperSettings, WallpaperSource } from '@/types/models';
+import type { Settings, WallpaperSettings, WallpaperSource, WeatherCity } from '@/types/models';
 import { readSync, watchSync, writeSync } from './syncStore';
 
 const SYNC_KEY = 'settings';
@@ -15,8 +15,12 @@ export const DEFAULT_SETTINGS: Settings = {
     dim: 0.15,
     blur: 0,
   },
-  visibility: { search: true, bookmarks: true, categoryTabs: true },
+  greeting: { name: '' },
+  weather: { city: null },
+  visibility: { search: true, bookmarks: true, categoryTabs: true, greeting: true, weather: true },
 };
+
+export const GREETING_NAME_MAX = 40;
 
 type Listener = () => void;
 
@@ -184,10 +188,32 @@ export function normalizeSettings(raw: unknown): Settings {
     theme: raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : 'system',
     searchEngine: isEngineId(raw.searchEngine) ? raw.searchEngine : DEFAULT_SETTINGS.searchEngine,
     wallpaper: normalizeWallpaper(raw.wallpaper),
+    greeting: { name: normalizeName(isRecord(raw.greeting) ? raw.greeting.name : undefined) },
+    weather: { city: normalizeCity(isRecord(raw.weather) ? raw.weather.city : undefined) },
     visibility: {
       search: pickBool('search'),
       bookmarks: pickBool('bookmarks'),
       categoryTabs: pickBool('categoryTabs'),
+      greeting: pickBool('greeting'),
+      weather: pickBool('weather'),
     },
+  };
+}
+
+function normalizeName(raw: unknown): string {
+  return typeof raw === 'string' ? raw.trim().slice(0, GREETING_NAME_MAX) : '';
+}
+
+const inRange = (value: unknown, limit: number): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= limit;
+
+export function normalizeCity(raw: unknown): WeatherCity | null {
+  if (!isRecord(raw) || !isString(raw.name)) return null;
+  if (!inRange(raw.latitude, 90) || !inRange(raw.longitude, 180)) return null;
+  return {
+    name: raw.name.slice(0, 80),
+    region: typeof raw.region === 'string' ? raw.region.slice(0, 120) : '',
+    latitude: raw.latitude,
+    longitude: raw.longitude,
   };
 }

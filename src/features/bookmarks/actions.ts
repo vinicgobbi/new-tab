@@ -6,11 +6,15 @@ import type { Bookmark, Category, ID } from '@/types/models';
 const newId = (): ID => crypto.randomUUID();
 const update = bookmarksStore.update;
 
+/** Ícone escolhido no diálogo; `custom` traz a imagem já reduzida (data URL). */
+export type IconChoice = { mode: 'auto' } | { mode: 'letter' } | { mode: 'custom'; data: string };
+
 export interface BookmarkInput {
   title: string;
   url: string;
   /** Ausente quando ainda não existe nenhuma categoria. */
   categoryId?: ID;
+  icon?: IconChoice;
 }
 
 // --- Categorias -------------------------------------------------------------
@@ -46,7 +50,7 @@ export function deleteCategory(id: ID, moveTo?: ID): Promise<void> {
         ...removed.map((b) => ({ ...b, categoryId: moveTo })),
       ];
     }
-    return { categories: state.categories.filter((c) => c.id !== id), bookmarks };
+    return { ...state, categories: state.categories.filter((c) => c.id !== id), bookmarks };
   });
 }
 
@@ -66,14 +70,13 @@ export async function createBookmark(input: BookmarkInput): Promise<ID> {
       if (!categories.length) categories = [fallback];
       categoryId = fallback.id;
     }
-    const bookmark: Bookmark = {
-      id: newId(),
-      categoryId,
-      title: input.title.trim(),
-      url: input.url,
-      createdAt: Date.now(),
-    };
+    const id = newId();
+    const bookmark = withIcon(
+      { id, categoryId, title: input.title.trim(), url: input.url, createdAt: Date.now() },
+      input.icon,
+    );
     return {
+      icons: iconsWith(state.icons, id, input.icon),
       categories,
       bookmarks: {
         ...state.bookmarks,
@@ -88,12 +91,10 @@ export function updateBookmark(id: ID, input: Required<BookmarkInput>): Promise<
   return update((state) => {
     const found = findBookmark(state, id);
     if (!found) return state;
-    const edited: Bookmark = {
-      ...found,
-      title: input.title.trim(),
-      url: input.url,
-      categoryId: input.categoryId,
-    };
+    const edited = withIcon(
+      { ...found, title: input.title.trim(), url: input.url, categoryId: input.categoryId },
+      input.icon,
+    );
     const bookmarks = { ...state.bookmarks };
     if (found.categoryId === input.categoryId) {
       bookmarks[found.categoryId] = (bookmarks[found.categoryId] ?? []).map((b) =>
@@ -103,7 +104,7 @@ export function updateBookmark(id: ID, input: Required<BookmarkInput>): Promise<
       bookmarks[found.categoryId] = (bookmarks[found.categoryId] ?? []).filter((b) => b.id !== id);
       bookmarks[input.categoryId] = [...(bookmarks[input.categoryId] ?? []), edited];
     }
-    return { ...state, bookmarks };
+    return { ...state, bookmarks, icons: iconsWith(state.icons, id, input.icon) };
   });
 }
 
@@ -129,6 +130,22 @@ export function reorderBookmark(categoryId: ID, fromIndex: number, toIndex: numb
       [categoryId]: arrayMove(state.bookmarks[categoryId] ?? [], fromIndex, toIndex),
     },
   }));
+}
+
+/** Grava o modo do ícone no favorito; automático não ocupa campo. */
+function withIcon(bookmark: Bookmark, choice: IconChoice | undefined): Bookmark {
+  const next = { ...bookmark };
+  delete next.icon;
+  if (choice && choice.mode !== 'auto') next.icon = choice.mode === 'letter' ? 'letter' : 'custom';
+  return next;
+}
+
+/** A imagem fica no mapa de ícones só enquanto o favorito usa `custom`. */
+function iconsWith(icons: Record<ID, string>, id: ID, choice: IconChoice | undefined) {
+  const next = { ...icons };
+  delete next[id];
+  if (choice?.mode === 'custom') next[id] = choice.data;
+  return next;
 }
 
 function findBookmark(state: BookmarksState, id: ID): Bookmark | undefined {
