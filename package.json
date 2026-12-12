@@ -1,7 +1,7 @@
 {
   "name": "new-tab",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Nova aba minimalista com wallpaper, barra de pesquisa e favoritos por categoria.",
   "type": "module",
   "packageManager": "pnpm@12.26.0",

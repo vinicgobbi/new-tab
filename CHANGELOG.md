@@ -1,3 +1,10 @@
+## v0.6.1 (2026-12-12)
+
+### Correções
+
+- **settings**: avisa e pede a permissão que faltar aos ícones
+- **bookmarks**: usa o DuckDuckGo quando o Google não pode ser consultado
+
 ## v0.6.0 (2026-12-12)
 
 ### Correções
