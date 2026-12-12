@@ -1,3 +1,9 @@
+## v0.5.2 (2026-12-12)
+
+### Correções
+
+- **manifest**: sobe a versão mínima do Firefox para 140
+
 ## v0.5.1 (2026-12-12)
 
 ### Correções
