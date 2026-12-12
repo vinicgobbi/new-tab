@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      bumped: ${{ steps.bump.outputs.bumped }}
+      version: ${{ steps.bump.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -115,6 +118,7 @@ jobs:
           | \`new-tab-${VERSION}-chrome.zip\` | Enviar à Chrome Web Store (o Google assina no envio) ou carregar sem compactação. |
           | \`new-tab-${VERSION}-firefox.zip\` | Enviar ao AMO para assinar (listada ou "por conta própria"). |
           | \`new-tab-${VERSION}-sources.zip\` | Código-fonte pedido pelo AMO; reproduz o pacote do Firefox (ver README). |
+          | \`new-tab-${VERSION}-firefox-signed.xpi\` | Instalar direto no Firefox. Anexado minutos depois, quando a assinatura automática está configurada. |
           EOF
           gh release create "v${VERSION}" \
             --title "v${VERSION}" \
@@ -122,3 +126,15 @@ jobs:
             ".output/new-tab-${VERSION}-chrome.zip" \
             ".output/new-tab-${VERSION}-firefox.zip" \
             ".output/new-tab-${VERSION}-sources.zip"
+
+  # Assina o pacote do Firefox no AMO e anexa o .xpi à release (ver sign-firefox.yml).
+  # Job separado: se a assinatura falhar, a release já existe e dá para repetir só este passo.
+  sign-firefox:
+    needs: release
+    if: needs.release.outputs.bumped == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/sign-firefox.yml
+    with:
+      version: ${{ needs.release.outputs.version }}
+    secrets: inherit

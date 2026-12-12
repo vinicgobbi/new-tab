@@ -1,0 +1,88 @@
+name: Assinar Firefox
+
+# Envia o pacote do Firefox de uma release ao AMO como "não listada" (só para distribuição
+# própria), espera a assinatura e anexa o .xpi assinado à mesma release.
+# - Chamado pelo release.yml depois de cada nova versão;
+# - ou manualmente (Actions → Assinar Firefox → Run workflow), para repetir uma versão.
+# Sem os secrets AMO_JWT_ISSUER e AMO_JWT_SECRET, apenas avisa e encerra sem erro.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Versão já publicada na release (X.Y.Z, sem "v")
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versão já publicada na release (X.Y.Z, sem "v")
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    # A revisão automática do AMO costuma levar minutos; o web-ext espera até 30.
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Conferir credenciais do AMO
+        id: credentials
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "::notice::Secrets AMO_JWT_ISSUER/AMO_JWT_SECRET ausentes; assinatura ignorada (ver README)."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node
+        if: steps.credentials.outputs.enabled == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Baixar pacote e código-fonte da release
+        if: steps.credentials.outputs.enabled == 'true'
+        run: |
+          gh release download "v${VERSION}" --dir dist \
+            --pattern "new-tab-${VERSION}-firefox.zip" \
+            --pattern "new-tab-${VERSION}-sources.zip"
+          unzip -q "dist/new-tab-${VERSION}-firefox.zip" -d dist/extension
+
+      - name: Assinar no AMO (não listada)
+        if: steps.credentials.outputs.enabled == 'true'
+        env:
+          # O web-ext lê as credenciais destas variáveis (nada de segredo na linha de comando).
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          npx --yes web-ext@10.10.0 sign \
+            --source-dir dist/extension \
+            --artifacts-dir dist/signed \
+            --channel unlisted \
+            --upload-source-code "dist/new-tab-${VERSION}-sources.zip" \
+            --approval-timeout 1800000
+
+      - name: Anexar o .xpi assinado à release
+        if: steps.credentials.outputs.enabled == 'true'
+        run: |
+          xpi="$(find dist/signed -name '*.xpi' -print -quit)"
+          if [ -z "$xpi" ]; then
+            echo "::error::O web-ext não gerou o .xpi assinado."
+            exit 1
+          fi
+          mv "$xpi" "dist/new-tab-${VERSION}-firefox-signed.xpi"
+          gh release upload "v${VERSION}" "dist/new-tab-${VERSION}-firefox-signed.xpi" --clobber
