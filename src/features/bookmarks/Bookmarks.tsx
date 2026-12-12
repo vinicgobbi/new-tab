@@ -7,7 +7,7 @@ import { deleteBookmark, moveCategory, reorderBookmark } from './actions';
 import { BookmarkGrid } from './BookmarkGrid';
 import { CategoryTabs, tabId } from './CategoryTabs';
 import { BookmarkDialog, CategoryDialog, ConfirmDialog, DeleteCategoryDialog } from './dialogs';
-import { useActiveCategory, useBookmarks } from './useBookmarks';
+import { useActiveCategory, useDisplayedBookmarks } from './useBookmarks';
 
 type DialogState =
   | { kind: 'addBookmark' }
@@ -19,7 +19,7 @@ type DialogState =
   | null;
 
 export function Bookmarks({ showTabs }: { showTabs: boolean }) {
-  const { categories, bookmarks, icons } = useBookmarks();
+  const { categories, bookmarks, icons, sort } = useDisplayedBookmarks();
   const [active, setActive] = useActiveCategory();
   const [dialogState, setDialog] = useState<DialogState>(null);
   // O último diálogo continua montado durante a animação de saída.
@@ -49,6 +49,7 @@ export function Bookmarks({ showTabs }: { showTabs: boolean }) {
           categories={categories}
           activeId={active.id}
           panelId={panelId}
+          reorderable={!sort.categories}
           onSelect={setActive}
           onMove={(id, toIndex) => moveCategory(id, toIndex).catch(notifySaveError)}
           onCreate={() => setDialog({ kind: 'addCategory' })}
@@ -67,6 +68,7 @@ export function Bookmarks({ showTabs }: { showTabs: boolean }) {
         <BookmarkGrid
           bookmarks={list}
           icons={icons}
+          reorderable={!sort.bookmarks}
           onReorder={(from, to) =>
             active && reorderBookmark(active.id, from, to).catch(notifySaveError)
           }

@@ -27,6 +27,8 @@ interface BookmarkGridProps {
   bookmarks: Bookmark[];
   /** Imagens dos ícones escolhidos à mão, por id. */
   icons: Record<ID, string>;
+  /** Falso com a ordem alfabética ligada: os favoritos não podem ser arrastados. */
+  reorderable: boolean;
   onReorder: (fromIndex: number, toIndex: number) => void;
   onAdd: () => void;
   onEdit: (bookmark: Bookmark) => void;
@@ -40,6 +42,7 @@ interface BookmarkGridProps {
 export function BookmarkGrid({
   bookmarks,
   icons,
+  reorderable,
   onReorder,
   onAdd,
   onEdit,
@@ -101,6 +104,7 @@ export function BookmarkGrid({
               bookmark={bookmark}
               image={icons[bookmark.id] ?? null}
               fresh={!initialIds.has(bookmark.id)}
+              reorderable={reorderable}
               onEdit={onEdit}
               onDelete={onDelete}
             />
@@ -136,12 +140,14 @@ function BookmarkTile({
   bookmark,
   image,
   fresh,
+  reorderable,
   onEdit,
   onDelete,
 }: {
   bookmark: Bookmark;
   image: string | null;
   fresh: boolean;
+  reorderable: boolean;
   onEdit: (bookmark: Bookmark) => void;
   onDelete: (bookmark: Bookmark) => void;
 }) {
@@ -155,6 +161,7 @@ function BookmarkTile({
     isDragging,
   } = useSortable({
     id: bookmark.id,
+    disabled: !reorderable,
     animateLayoutChanges,
     attributes: { roleDescription: t('sortableBookmark') },
   });
@@ -169,10 +176,12 @@ function BookmarkTile({
         ref={setActivatorNodeRef}
         href={bookmark.url}
         draggable={false}
-        {...listeners}
-        aria-roledescription={attributes['aria-roledescription']}
-        aria-describedby={attributes['aria-describedby']}
-        aria-pressed={attributes['aria-pressed']}
+        {...(reorderable && {
+          ...listeners,
+          'aria-roledescription': attributes['aria-roledescription'],
+          'aria-describedby': attributes['aria-describedby'],
+          'aria-pressed': attributes['aria-pressed'],
+        })}
         className={`on-wallpaper flex flex-col items-center gap-2 rounded-xl p-2 text-[0.8125rem] leading-tight transition-transform duration-200 ease-soft ${
           isDragging ? 'scale-106 cursor-grabbing opacity-90' : ''
         }`}
