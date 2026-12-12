@@ -25,9 +25,13 @@ export default defineConfig({
       browser_specific_settings: {
         gecko: {
           id: 'newtab@vinicgobbi.dev.br',
-          strict_min_version: '128.0',
+          // 140 é a primeira versão que entende data_collection_permissions (exigido pelo AMO).
+          strict_min_version: '140.0',
           data_collection_permissions: { required: ['none'] },
         },
+        // O AMO valida também o Android, onde a chave só existe a partir da 142. A nova aba
+        // não funciona no Android (sem chrome_url_overrides); isto só alinha a versão mínima.
+        gecko_android: { strict_min_version: '142.0' },
       },
     }),
   }),
