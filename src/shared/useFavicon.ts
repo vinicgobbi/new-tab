@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { getCachedFavicon, isFresh, setCachedFavicon } from '@/storage/faviconCache';
+import { getFaviconAccess, onFaviconAccessChange } from './faviconAccess';
 
 /*
  * Serviços de favicons (únicas requisições externas além da pesquisa):
  * 1. Google: olha a página, então acerta subdomínios e apps no mesmo domínio
  *    (Gmail, Drive, Documentos × Planilhas). Recebe só origem + primeiro trecho do caminho.
- * 2. DuckDuckGo: reserva quando o Google não tem ícone; olha só o domínio.
+ * 2. DuckDuckGo: reserva quando o Google não tem ícone, não tem permissão ou falha;
+ *    olha só o domínio.
  */
 const googleFaviconUrl = (page: string) =>
   `https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=64&url=${encodeURIComponent(page)}`;
@@ -38,6 +40,8 @@ type FaviconState = string | null | undefined;
 
 const memory = new Map<string, FaviconState>();
 const inflight = new Set<string>();
+/** Chaves pedidas nesta aba: reavaliadas quando as permissões mudam. */
+const requested = new Set<string>();
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
 
@@ -48,31 +52,63 @@ function snapshot(key: string): FaviconState {
 
 /** Busca (ou revalida) o ícone, deduplicando requisições da mesma chave. */
 function ensure(key: string): void {
-  const cached = getCachedFavicon(key);
-  if ((cached && isFresh(cached)) || inflight.has(key)) return;
+  requested.add(key);
+  if (inflight.has(key)) return;
   inflight.add(key);
-  fetchFavicon(key)
-    .then((data) => {
-      setCachedFavicon(key, data);
-      memory.set(key, data);
-    })
-    .catch(() => {
-      // Erro de rede (ex.: offline): não grava nada, para tentar de novo na próxima aba.
-      if (!cached) memory.set(key, null);
-    })
-    .finally(() => {
-      inflight.delete(key);
-      notify();
-    });
+  void refresh(key).finally(() => {
+    inflight.delete(key);
+    notify();
+  });
 }
 
-/** Google primeiro; se ele não tiver ícone, o DuckDuckGo; se nenhum tiver, null. */
-async function fetchFavicon(key: string): Promise<string | null> {
-  return (
-    (await fetchIcon(googleFaviconUrl(`${key}/`))) ??
-    (await fetchIcon(duckDuckGoFaviconUrl(new URL(key).hostname)))
-  );
+async function refresh(key: string): Promise<void> {
+  const access = await getFaviconAccess();
+  const cached = getCachedFavicon(key);
+  // Ícone que veio só do DuckDuckGo por falta do Google: refaz quando o Google voltar.
+  const missedGoogle = cached?.viaGoogle === false && access.google;
+  if (cached && isFresh(cached) && !missedGoogle) return;
+  try {
+    const result = await fetchFavicon(key, access);
+    setCachedFavicon(key, result.data, result.viaGoogle);
+    memory.set(key, result.data);
+  } catch {
+    // Erro de rede (ex.: offline): não grava nada, para tentar de novo na próxima aba.
+    if (!cached) memory.set(key, null);
+  }
 }
+
+/**
+ * Google primeiro (se houver permissão e ele responder); se ele não tiver ícone ou
+ * falhar, o DuckDuckGo. Erro só quando nenhum serviço pôde ser consultado.
+ */
+async function fetchFavicon(
+  key: string,
+  access: { google: boolean; duckDuckGo: boolean },
+): Promise<{ data: string | null; viaGoogle: boolean }> {
+  let viaGoogle = false;
+  if (access.google) {
+    try {
+      const data = await fetchIcon(googleFaviconUrl(`${key}/`));
+      if (data) return { data, viaGoogle: true };
+      viaGoogle = true; // o Google respondeu: não tem ícone para o site
+    } catch {
+      // Google fora do ar ou bloqueado: segue para o DuckDuckGo.
+    }
+  }
+  if (access.duckDuckGo) {
+    return { data: await fetchIcon(duckDuckGoFaviconUrl(new URL(key).hostname)), viaGoogle };
+  }
+  if (viaGoogle) return { data: null, viaGoogle };
+  throw new Error('Nenhum serviço de favicons disponível');
+}
+
+// Permissão concedida (ou revogada): reavalia os ícones já pedidos nesta aba.
+onFaviconAccessChange(() => {
+  for (const key of requested) {
+    if (memory.get(key) === null) memory.delete(key);
+    ensure(key);
+  }
+});
 
 /**
  * As permissões de host dos dois serviços permitem ler a resposta (eles não enviam CORS):
