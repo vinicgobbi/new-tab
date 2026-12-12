@@ -10,12 +10,20 @@ export interface Category {
   createdAt: number;
 }
 
+/**
+ * Ícone escolhido à mão. Ausente = automático (favicon do site).
+ * - `letter`: só a inicial;
+ * - `custom`: imagem enviada, guardada à parte (chave `icon:<id>` no storage.sync).
+ */
+export type BookmarkIcon = 'letter' | 'custom';
+
 export interface Bookmark {
   id: ID;
   categoryId: ID;
   title: string;
   url: string;
   createdAt: number;
+  icon?: BookmarkIcon;
 }
 
 export type WallpaperSource =
@@ -53,4 +61,6 @@ export interface BackupFile {
   settings: Settings;
   categories: Category[];
   bookmarks: Bookmark[];
+  /** Imagens dos ícones escolhidos à mão (data URL), por id do favorito. */
+  icons?: Record<ID, string>;
 }

@@ -159,6 +159,38 @@
     "message": "Categoria",
     "description": "Campo da categoria do favorito."
   },
+  "bookmarkIconLabel": {
+    "message": "Ícone",
+    "description": "Rótulo do campo de ícone no diálogo do favorito."
+  },
+  "iconAuto": {
+    "message": "Automático",
+    "description": "Ícone do favorito: favicon do site."
+  },
+  "iconImage": {
+    "message": "Imagem",
+    "description": "Ícone do favorito: imagem enviada."
+  },
+  "iconLetter": {
+    "message": "Inicial",
+    "description": "Ícone do favorito: só a primeira letra."
+  },
+  "iconChoose": {
+    "message": "Escolher imagem",
+    "description": "Botão para escolher a imagem do ícone."
+  },
+  "iconChange": {
+    "message": "Trocar imagem",
+    "description": "Botão para trocar a imagem do ícone."
+  },
+  "iconRequired": {
+    "message": "Escolha uma imagem para o ícone.",
+    "description": "Erro: modo imagem sem imagem."
+  },
+  "iconInvalid": {
+    "message": "Não foi possível usar essa imagem. Tente PNG, JPG ou WebP.",
+    "description": "Erro ao processar a imagem do ícone."
+  },
   "save": {
     "message": "Salvar",
     "description": "Botão."

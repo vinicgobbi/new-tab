@@ -1,22 +1,29 @@
-import type { Bookmark, Category, ID } from '@/types/models';
+import type { Bookmark, BookmarkIcon, Category, ID } from '@/types/models';
 import { readAllSync, watchSyncChanges, writeSyncEntries } from './syncStore';
 
 /**
  * Layout no storage.sync:
  *   categories            -> Category[] (a ordem do array é a ordem das abas)
  *   bookmarks:<categoryId> -> Bookmark[] (a ordem do array é a ordem dos favoritos)
- * Uma chave por categoria mantém cada item abaixo do limite de 8 KB do storage.sync.
+ *   icon:<bookmarkId>      -> data URL do ícone escolhido à mão
+ * Uma chave por categoria (e por ícone) mantém cada item abaixo do limite de 8 KB do storage.sync.
  */
 const CATEGORIES_KEY = 'categories';
 const BOOKMARKS_PREFIX = 'bookmarks:';
+const ICON_PREFIX = 'icon:';
+/** Teto de um ícone manual (data URL): cabe com folga numa chave de 8 KB. */
+export const MAX_ICON_CHARS = 7000;
+const ICON_DATA_URL = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/;
 const MIRROR_KEY = 'newtab:bookmarks';
 
 export interface BookmarksState {
   categories: Category[];
   bookmarks: Record<ID, Bookmark[]>;
+  /** Imagens dos favoritos com `icon: 'custom'`, por id do favorito. */
+  icons: Record<ID, string>;
 }
 
-const EMPTY: BookmarksState = { categories: [], bookmarks: {} };
+const EMPTY: BookmarksState = { categories: [], bookmarks: {}, icons: {} };
 
 type Listener = () => void;
 
@@ -63,7 +70,8 @@ function start(): void {
   void readAllSync().then((all) => publish(fromStorage(all)));
   watchSyncChanges((changes) => {
     const relevant = Object.keys(changes).some(
-      (key) => key === CATEGORIES_KEY || key.startsWith(BOOKMARKS_PREFIX),
+      (key) =>
+        key === CATEGORIES_KEY || key.startsWith(BOOKMARKS_PREFIX) || key.startsWith(ICON_PREFIX),
     );
     if (relevant) void readAllSync().then((all) => publish(fromStorage(all)));
   });
@@ -87,12 +95,20 @@ async function persistDiff(previous: BookmarksState, next: BookmarksState): Prom
   await writeSyncEntries(changed, removed);
 }
 
-/** Listas vazias não ocupam chave (o storage.sync limita a 512 itens). */
+/**
+ * Listas vazias não ocupam chave (o storage.sync limita a 512 itens). Só os ícones de
+ * favoritos que existem e usam imagem são gravados: excluir o favorito apaga o ícone.
+ */
 function toStorage(state: BookmarksState): Record<string, unknown> {
   const entries: Record<string, unknown> = { [CATEGORIES_KEY]: state.categories };
   for (const category of state.categories) {
     const list = state.bookmarks[category.id];
-    if (list?.length) entries[BOOKMARKS_PREFIX + category.id] = list;
+    if (!list?.length) continue;
+    entries[BOOKMARKS_PREFIX + category.id] = list;
+    for (const bookmark of list) {
+      const icon = state.icons[bookmark.id];
+      if (bookmark.icon === 'custom' && icon) entries[ICON_PREFIX + bookmark.id] = icon;
+    }
   }
   return entries;
 }
@@ -104,6 +120,11 @@ function fromStorage(all: Record<string, unknown>): BookmarksState {
       Object.entries(all)
         .filter(([key]) => key.startsWith(BOOKMARKS_PREFIX))
         .map(([key, value]) => [key.slice(BOOKMARKS_PREFIX.length), value]),
+    ),
+    icons: Object.fromEntries(
+      Object.entries(all)
+        .filter(([key]) => key.startsWith(ICON_PREFIX))
+        .map(([key, value]) => [key.slice(ICON_PREFIX.length), value]),
     ),
   });
 }
@@ -166,10 +187,27 @@ export function normalizeBookmarksState(raw: unknown): BookmarksState {
         title: isNonEmptyString(b.title) ? b.title.trim() : hostnameOf(b.url as string),
         url: b.url as string,
         createdAt: toTimestamp(b.createdAt),
+        ...(isBookmarkIcon(b.icon) && { icon: b.icon }),
       }));
   }
-  return { categories, bookmarks };
+
+  // Só imagens válidas de favoritos que existem e pedem imagem.
+  const rawIcons = isRecord(raw.icons) ? raw.icons : {};
+  const icons: Record<ID, string> = {};
+  for (const list of Object.values(bookmarks)) {
+    for (const bookmark of list) {
+      const icon = rawIcons[bookmark.id];
+      if (bookmark.icon === 'custom' && isIconDataUrl(icon)) icons[bookmark.id] = icon;
+    }
+  }
+  return { categories, bookmarks, icons };
 }
+
+const isBookmarkIcon = (value: unknown): value is BookmarkIcon =>
+  value === 'letter' || value === 'custom';
+
+export const isIconDataUrl = (value: unknown): value is string =>
+  typeof value === 'string' && value.length <= MAX_ICON_CHARS && ICON_DATA_URL.test(value);
 
 // ---------------------------------------------------------------------------
 // URLs

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useId, useState, type ChangeEvent } from 'react';
 import { Button, Dialog, Field, inputClass } from '@/shared/components/Dialog';
+import { Segmented } from '@/shared/components/Segmented';
 import { t } from '@/shared/i18n';
 import { notifySaveError } from '@/shared/notices';
 import { hostnameOf, normalizeUrl } from '@/storage/bookmarks';
@@ -10,7 +11,10 @@ import {
   renameCategory,
   createCategory,
   updateBookmark,
+  type IconChoice,
 } from './actions';
+import { Favicon } from './Favicon';
+import { UnsupportedIconError, processIconFile } from './iconImage';
 
 const CATEGORY_NAME_MAX = 40;
 
@@ -31,6 +35,8 @@ interface BookmarkDialogProps {
   defaultCategoryId: ID | null;
   /** Ausente: adicionar. Presente: editar. */
   bookmark?: Bookmark;
+  /** Imagem atual do ícone, quando o favorito usa uma imagem própria. */
+  customIcon?: string;
   onClose: () => void;
   onSaved: (categoryId: ID) => void;
 }
@@ -39,6 +45,7 @@ export function BookmarkDialog({
   categories,
   defaultCategoryId,
   bookmark,
+  customIcon,
   onClose,
   onSaved,
 }: BookmarkDialogProps) {
@@ -46,6 +53,12 @@ export function BookmarkDialog({
   const [url, setUrl] = useState(bookmark?.url ?? '');
   const [categoryId, setCategoryId] = useState(bookmark?.categoryId ?? defaultCategoryId ?? '');
   const [urlError, setUrlError] = useState<string | null>(null);
+  // Imagem ainda não sincronizada neste dispositivo: começa no automático.
+  const [iconMode, setIconMode] = useState<IconMode>(
+    bookmark?.icon === 'custom' && !customIcon ? 'auto' : (bookmark?.icon ?? 'auto'),
+  );
+  const [iconData, setIconData] = useState<string | null>(customIcon ?? null);
+  const [iconError, setIconError] = useState<string | null>(null);
 
   function submit() {
     const normalized = normalizeUrl(url);
@@ -53,7 +66,15 @@ export function BookmarkDialog({
       setUrlError(t('bookmarkUrlInvalid'));
       return;
     }
-    const input = { title: title.trim() || hostnameOf(normalized), url: normalized };
+    if (iconMode === 'custom' && !iconData) {
+      setIconError(t('iconRequired'));
+      return;
+    }
+    const icon: IconChoice =
+      iconMode === 'custom' && iconData
+        ? { mode: 'custom', data: iconData }
+        : { mode: iconMode === 'letter' ? 'letter' : 'auto' };
+    const input = { title: title.trim() || hostnameOf(normalized), url: normalized, icon };
     void save(async () => {
       if (bookmark) {
         await updateBookmark(bookmark.id, {
@@ -129,8 +150,118 @@ export function BookmarkDialog({
           )}
         </Field>
       )}
+      <IconField
+        url={url}
+        title={title}
+        mode={iconMode}
+        image={iconData}
+        error={iconError}
+        onModeChange={(mode) => {
+          setIconMode(mode);
+          setIconError(null);
+        }}
+        onImage={(data) => {
+          setIconData(data);
+          setIconMode('custom');
+          setIconError(null);
+        }}
+        onError={setIconError}
+      />
     </Dialog>
   );
+}
+
+type IconMode = IconChoice['mode'];
+
+interface IconFieldProps {
+  url: string;
+  title: string;
+  mode: IconMode;
+  image: string | null;
+  error: string | null;
+  onModeChange: (mode: IconMode) => void;
+  onImage: (data: string) => void;
+  onError: (message: string) => void;
+}
+
+/** Prévia do ícone + modo (automático, imagem, inicial) + escolha da imagem. */
+function IconField({ url, title, mode, image, error, ...props }: IconFieldProps) {
+  const inputId = useId();
+  const errorId = useId();
+  // A prévia automática só consulta o serviço depois de uma pausa na digitação.
+  const previewUrl = useDebounced(normalizeUrl(url) ?? '', 600);
+
+  async function onFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = ''; // permite escolher o mesmo arquivo de novo
+    if (!file) return;
+    try {
+      props.onImage(await processIconFile(file));
+    } catch (cause) {
+      if (!(cause instanceof UnsupportedIconError)) console.error(cause);
+      props.onError(t('iconInvalid'));
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span aria-hidden className="text-sm font-medium">
+        {t('bookmarkIconLabel')}
+      </span>
+      <div className="flex items-start gap-3">
+        <Favicon
+          url={previewUrl}
+          title={title || hostnameOf(previewUrl)}
+          mode={mode === 'auto' ? undefined : mode}
+          image={image}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <Segmented
+            legend={t('bookmarkIconLabel')}
+            value={mode}
+            options={[
+              { value: 'auto', label: t('iconAuto') },
+              { value: 'custom', label: t('iconImage') },
+              { value: 'letter', label: t('iconLetter') },
+            ]}
+            onChange={props.onModeChange}
+          />
+          {mode === 'custom' && (
+            <div>
+              <input
+                id={inputId}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif,image/x-icon"
+                onChange={(event) => void onFile(event)}
+                aria-describedby={error ? errorId : undefined}
+                className="peer sr-only"
+              />
+              <label
+                htmlFor={inputId}
+                className="hover:bg-panel-hover border-panel-border peer-focus-visible:outline-panel-text inline-block cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
+              >
+                {image ? t('iconChange') : t('iconChoose')}
+              </label>
+            </div>
+          )}
+        </div>
+      </div>
+      {error && (
+        <p id={errorId} role="alert" className="text-danger text-sm">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function useDebounced<T>(value: T, delayMs: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebounced(value), delayMs);
+    return () => window.clearTimeout(id);
+  }, [value, delayMs]);
+  return debounced;
 }
 
 // --- Categoria --------------------------------------------------------------

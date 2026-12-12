@@ -18,13 +18,15 @@ import { CSS } from '@dnd-kit/utilities';
 import { useRef, useState } from 'react';
 import { Menu } from '@/shared/components/Menu';
 import { t } from '@/shared/i18n';
-import type { Bookmark } from '@/types/models';
+import type { Bookmark, ID } from '@/types/models';
 import { PlusIcon } from './CategoryTabs';
 import { Favicon } from './Favicon';
 import { animateLayoutChanges } from './sortable';
 
 interface BookmarkGridProps {
   bookmarks: Bookmark[];
+  /** Imagens dos ícones escolhidos à mão, por id. */
+  icons: Record<ID, string>;
   onReorder: (fromIndex: number, toIndex: number) => void;
   onAdd: () => void;
   onEdit: (bookmark: Bookmark) => void;
@@ -35,7 +37,14 @@ interface BookmarkGridProps {
  * Grade de favoritos. Mouse: arrastar reordena (clique simples abre o link).
  * Teclado: Espaço pega o favorito, setas movem, Espaço solta, Esc cancela; Enter abre o link.
  */
-export function BookmarkGrid({ bookmarks, onReorder, onAdd, onEdit, onDelete }: BookmarkGridProps) {
+export function BookmarkGrid({
+  bookmarks,
+  icons,
+  onReorder,
+  onAdd,
+  onEdit,
+  onDelete,
+}: BookmarkGridProps) {
   const justDragged = useRef(false);
   // Favoritos que já existiam ao montar a grade não animam; os criados depois entram suaves.
   const [initialIds] = useState(() => new Set(bookmarks.map((b) => b.id)));
@@ -90,6 +99,7 @@ export function BookmarkGrid({ bookmarks, onReorder, onAdd, onEdit, onDelete }: 
             <BookmarkTile
               key={bookmark.id}
               bookmark={bookmark}
+              image={icons[bookmark.id] ?? null}
               fresh={!initialIds.has(bookmark.id)}
               onEdit={onEdit}
               onDelete={onDelete}
@@ -124,11 +134,13 @@ export function BookmarkGrid({ bookmarks, onReorder, onAdd, onEdit, onDelete }: 
 
 function BookmarkTile({
   bookmark,
+  image,
   fresh,
   onEdit,
   onDelete,
 }: {
   bookmark: Bookmark;
+  image: string | null;
   fresh: boolean;
   onEdit: (bookmark: Bookmark) => void;
   onDelete: (bookmark: Bookmark) => void;
@@ -165,7 +177,7 @@ function BookmarkTile({
           isDragging ? 'scale-106 cursor-grabbing opacity-90' : ''
         }`}
       >
-        <Favicon url={bookmark.url} title={bookmark.title} />
+        <Favicon url={bookmark.url} title={bookmark.title} mode={bookmark.icon} image={image} />
         <span className="w-full truncate text-center">{bookmark.title}</span>
       </a>
       <div className="absolute top-0 right-0 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
