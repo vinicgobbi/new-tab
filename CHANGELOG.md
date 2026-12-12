@@ -1,3 +1,14 @@
+## v0.6.0 (2026-12-12)
+
+### Correções
+
+- **bookmarks**: busca ícones no Google com o DuckDuckGo de reserva
+
+### Novidades
+
+- **greeting**: adiciona boas-vindas e clima acima da pesquisa
+- **bookmarks**: permite escolher o ícone de cada favorito
+
 ## v0.5.2 (2026-12-12)
 
 ### Correções
