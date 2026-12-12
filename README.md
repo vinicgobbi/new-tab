@@ -64,7 +64,8 @@ A cada push na `main`, o workflow [`release.yml`](.github/workflows/release.yml)
    reconstrói exatamente o pacote do Firefox (o AMO exige isso);
 4. dá push do commit de bump e da tag `vX.Y.Z`;
 5. cria a GitHub Release com o trecho do CHANGELOG e os três `.zip`, prontos para assinar
-   (veja [Assinar e instalar](#assinar-e-instalar)).
+   (veja [Assinar e instalar](#assinar-e-instalar));
+6. se os secrets do AMO existirem, assina o pacote do Firefox e anexa o `.xpi` à release.
 
 Enquanto a versão estiver em `0.x`, `feat:` sobe o minor e `fix:` sobe o patch.
 
@@ -83,15 +84,39 @@ Um push feito com PAT dispara workflows, mas o commit `bump:` é ignorado pelo f
 
 Cada release traz tudo o que as lojas pedem:
 
-| Arquivo                     | Uso                                                       |
-| --------------------------- | --------------------------------------------------------- |
-| `new-tab-X.Y.Z-chrome.zip`  | Pacote para a Chrome Web Store                            |
-| `new-tab-X.Y.Z-firefox.zip` | Pacote para o AMO (addons.mozilla.org)                    |
-| `new-tab-X.Y.Z-sources.zip` | Código-fonte que o AMO pede, porque o código é empacotado |
+| Arquivo                            | Uso                                                            |
+| ---------------------------------- | -------------------------------------------------------------- |
+| `new-tab-X.Y.Z-chrome.zip`         | Pacote para a Chrome Web Store                                 |
+| `new-tab-X.Y.Z-firefox.zip`        | Pacote para o AMO (addons.mozilla.org)                         |
+| `new-tab-X.Y.Z-sources.zip`        | Código-fonte que o AMO pede, porque o código é empacotado      |
+| `new-tab-X.Y.Z-firefox-signed.xpi` | Firefox já assinado (se a assinatura automática estiver ativa) |
 
 ### Firefox
 
 O Firefox estável só instala de forma permanente extensões assinadas pela Mozilla.
+
+#### Assinatura automática
+
+Depois de cada release, o workflow [`sign-firefox.yml`](.github/workflows/sign-firefox.yml) envia
+o pacote e o código-fonte ao AMO como **não listada** (só para você, fora da loja), espera a
+revisão automática e anexa o `new-tab-X.Y.Z-firefox-signed.xpi` à release. Para ativar:
+
+1. Em addons.mozilla.org, abra o _Developer Hub_ → _Ferramentas_ → _Gerenciar chaves de API_ e
+   gere as credenciais.
+2. Em _Settings → Secrets and variables → Actions_, salve o _JWT issuer_ como secret
+   `AMO_JWT_ISSUER` e o _JWT secret_ como `AMO_JWT_SECRET`.
+
+Sem esses secrets, o passo só avisa e não falha. Para assinar uma versão que já tem release (ou
+repetir uma assinatura que falhou), use _Actions → Assinar Firefox → Run workflow_ com a versão
+(`X.Y.Z`). O AMO não aceita a mesma versão duas vezes: se ela já foi enviada à mão, baixe o `.xpi`
+pelo Developer Hub.
+
+Para instalar, abra o `.xpi` no Firefox (`about:addons` → engrenagem → _Instalar de um arquivo_)
+e, na primeira nova aba, escolha **Manter alterações**. Uma extensão não listada não se atualiza
+sozinha: a cada versão, instale o `.xpi` novo. O ID fixo (`newtab@vinicgobbi.dev.br`) mantém os
+dados.
+
+#### Assinatura manual
 
 1. Em addons.mozilla.org, abra o _Developer Hub_ → _Enviar um novo complemento_.
 2. Escolha **Por conta própria** para assinar só para você (não listada), ou **Neste site** para
@@ -101,9 +126,6 @@ O Firefox estável só instala de forma permanente extensões assinadas pela Moz
 4. Na versão não listada, a revisão é automática. Baixe o `.xpi` assinado e abra no Firefox
    (`about:addons` → engrenagem → _Instalar de um arquivo_).
 5. Na primeira nova aba, escolha **Manter alterações** para que a extensão assuma a página.
-
-Uma extensão não listada não se atualiza sozinha: a cada versão, envie a nova versão no mesmo
-complemento e instale o `.xpi` novo. O ID fixo (`newtab@vinicgobbi.dev.br`) mantém os dados.
 
 No Developer Edition, Nightly e ESR também é possível instalar sem assinatura, com
 `xpinstall.signatures.required = false` em `about:config`.
