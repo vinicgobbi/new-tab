@@ -1,4 +1,9 @@
-@import 'tailwindcss';
+/*
+ * Classes só são procuradas em src/: sem isso o Tailwind varre o repositório inteiro
+ * (workflows, README...) e o build muda conforme arquivos que não são da extensão,
+ * o que impede o AMO de reproduzir o pacote a partir do zip de código-fonte.
+ */
+@import 'tailwindcss' source('../');
 
 /*
  * Tema escuro: data-theme="dark" explícito, ou tema "sistema" (sem data-theme="light")
