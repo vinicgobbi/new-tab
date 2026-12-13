@@ -23,6 +23,11 @@ export default defineConfig({
     // Google (t0.gstatic.com) acerta subdomínios; DuckDuckGo fica de reserva.
     host_permissions: ['https://t0.gstatic.com/*', 'https://icons.duckduckgo.com/*'],
     ...(browser === 'firefox' && {
+      // No Firefox a página inicial (botão Home, início do navegador e "Iniciar nova sessão"
+      // da tela de restauração de sessão) é separada da nova aba; sem isto, ela volta a ser
+      // a about:home. No Chrome a chave só vale em Windows/Mac e gera aviso extra, então fica
+      // restrita ao Firefox.
+      chrome_settings_overrides: { homepage: 'newtab.html' },
       browser_specific_settings: {
         gecko: {
           id: 'newtab@vinicgobbi.dev.br',

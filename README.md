@@ -22,7 +22,12 @@ permissão**, com o botão **Permitir acesso**. Também dá para conceder em `ab
 → _Permissões_.
 
 A substituição da nova aba (`chrome_url_overrides`) e o IndexedDB, usado para as imagens de
-wallpaper enviadas, não exigem permissão. As únicas requisições externas são:
+wallpaper enviadas, não exigem permissão.
+
+No Firefox, a extensão também substitui a página inicial (`chrome_settings_overrides.homepage`),
+que lá é separada da nova aba: ela aparece no botão Home, ao abrir o navegador e em _Iniciar nova
+sessão_ na tela de restauração de sessão. Na primeira vez, o Firefox pergunta se a mudança deve
+ser mantida. As únicas requisições externas são:
 
 - os favicons dos favoritos e dos motores de pesquisa, só na primeira vez de cada site e depois a
   cada 30 dias. O serviço recebe a origem e o primeiro trecho do caminho
