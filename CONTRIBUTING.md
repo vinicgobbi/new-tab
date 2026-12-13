@@ -1,0 +1,138 @@
+# Contribuindo
+
+Obrigado pelo interesse! Este guia explica como rodar o projeto, o padrão de commits e como
+funcionam as releases.
+
+## Ambiente
+
+Requisitos: Node 24+ e pnpm (versão fixada em `packageManager` no `package.json`).
+
+```sh
+pnpm install
+pnpm dev            # Chrome com recarga automática
+pnpm dev:firefox    # Firefox com recarga automática
+```
+
+| Script                                                 | O que faz                                                             |
+| ------------------------------------------------------ | --------------------------------------------------------------------- |
+| `pnpm build` / `pnpm build:firefox` / `pnpm build:all` | Build de produção em `.output/<navegador>-mv3`                        |
+| `pnpm zip:all`                                         | Gera em `.output/` os `.zip` de Chrome e Firefox e o de código-fonte  |
+| `pnpm lint` · `pnpm compile` · `pnpm format:check`     | ESLint, type-check e Prettier                                         |
+| `pnpm verify-version [vX.Y.Z]`                         | Confere se `package.json`, manifests gerados e tag têm a mesma versão |
+
+A stack é [WXT](https://wxt.dev) com React, TypeScript e Tailwind CSS. O código fica em `src/`,
+organizado por recurso em `src/features/`. Os textos da interface ficam em
+`public/_locales/pt_BR/messages.json`.
+
+### Carregar a extensão descompactada
+
+- **Chrome:** `chrome://extensions` → ative o _Modo do desenvolvedor_ → _Carregar sem compactação_
+  → selecione `.output/chrome-mv3`.
+- **Firefox:** `about:debugging#/runtime/this-firefox` → _Carregar extensão temporária_ → selecione
+  `.output/firefox-mv3/manifest.json`. A extensão temporária some quando o Firefox fecha.
+
+## Pull requests
+
+- Abra o PR contra a branch `development`. A `main` recebe só código estável, e cada push nela
+  pode gerar uma release.
+- Antes de enviar, rode `pnpm lint`, `pnpm compile`, `pnpm format:check` e `pnpm build:all`. O CI
+  roda as mesmas verificações.
+- Teste a mudança no Chrome e no Firefox, e descreva no PR o que mudou, por quê e como testar.
+
+### Commits
+
+Os commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/), com a
+descrição em português, no imperativo e com letra minúscula:
+
+```
+feat(bookmarks): adiciona ordem alfabética automática
+fix(firefox): substitui também a página inicial
+```
+
+O Commitizen calcula a versão a partir deles: enquanto a versão estiver em `0.x`, `feat:` sobe o
+minor e `fix:` sobe o patch.
+
+## Versionamento e release
+
+A versão vive só no `package.json` (`version_provider = "npm"` no `.cz.toml`). O manifest é
+gerado a partir dele pelo WXT, e o workflow confere que `package.json`, manifests e tag são iguais.
+As versões são sempre numéricas (`X.Y.Z`), porque o Chrome rejeita sufixos.
+
+A cada push na `main`, o workflow [`release.yml`](.github/workflows/release.yml):
+
+1. ignora commits que começam com `bump:`, para não entrar em loop;
+2. roda `cz bump --yes`. Se nenhum commit justificar uma versão nova (só `docs:`, `chore:` etc.),
+   encerra sem erro e sem release;
+3. faz o build e gera os `.zip` de Chrome, Firefox e código-fonte, e confere que o código-fonte
+   reconstrói exatamente o pacote do Firefox (o AMO exige isso);
+4. dá push do commit de bump e da tag `vX.Y.Z`;
+5. cria a GitHub Release com o trecho do CHANGELOG e os três `.zip`;
+6. se os secrets do AMO existirem, assina o pacote do Firefox e anexa o `.xpi` à release.
+
+### Branch protection na `main`
+
+O `GITHUB_TOKEN` padrão não consegue dar push numa branch protegida. Nesse caso:
+
+1. Crie um _fine-grained personal access token_ com acesso só a este repositório e a permissão
+   **Contents: Read and write**. Se a proteção exigir, libere esse usuário para fazer bypass.
+2. Salve o token como secret `RELEASE_TOKEN` em _Settings → Secrets and variables → Actions_.
+
+O workflow usa `RELEASE_TOKEN` quando ele existe e cai para o `GITHUB_TOKEN` quando não existe.
+Um push feito com PAT dispara workflows, mas o commit `bump:` é ignorado pelo filtro do passo 1.
+
+## Assinar e publicar
+
+Cada release traz tudo o que as lojas pedem:
+
+| Arquivo                            | Uso                                                            |
+| ---------------------------------- | -------------------------------------------------------------- |
+| `new-tab-X.Y.Z-chrome.zip`         | Pacote para a Chrome Web Store                                 |
+| `new-tab-X.Y.Z-firefox.zip`        | Pacote para o AMO (addons.mozilla.org)                         |
+| `new-tab-X.Y.Z-sources.zip`        | Código-fonte que o AMO pede, porque o código é empacotado      |
+| `new-tab-X.Y.Z-firefox-signed.xpi` | Firefox já assinado (se a assinatura automática estiver ativa) |
+
+### Firefox
+
+O Firefox estável só instala de forma permanente extensões assinadas pela Mozilla.
+
+#### Assinatura automática
+
+Depois de cada release, o workflow [`sign-firefox.yml`](.github/workflows/sign-firefox.yml) envia
+o pacote e o código-fonte ao AMO como **não listada** (fora da loja), espera a revisão automática
+e anexa o `new-tab-X.Y.Z-firefox-signed.xpi` à release. Para ativar:
+
+1. Em addons.mozilla.org, abra o _Developer Hub_ → _Ferramentas_ → _Gerenciar chaves de API_ e
+   gere as credenciais.
+2. Em _Settings → Secrets and variables → Actions_, salve o _JWT issuer_ como secret
+   `AMO_JWT_ISSUER` e o _JWT secret_ como `AMO_JWT_SECRET`.
+
+Sem esses secrets, o passo só avisa e não falha. Para assinar uma versão que já tem release (ou
+repetir uma assinatura que falhou), use _Actions → Assinar Firefox → Run workflow_ com a versão
+(`X.Y.Z`). O AMO não aceita a mesma versão duas vezes: se ela já foi enviada à mão, baixe o `.xpi`
+pelo Developer Hub.
+
+Uma extensão não listada não se atualiza sozinha. O ID fixo (`newtab@vinicgobbi.dev.br`) mantém
+os dados entre versões.
+
+#### Assinatura manual
+
+1. Em addons.mozilla.org, abra o _Developer Hub_ → _Enviar um novo complemento_.
+2. Escolha **Por conta própria** para assinar sem publicar (não listada), ou **Neste site** para
+   publicar na loja.
+3. Envie o `new-tab-X.Y.Z-firefox.zip`. Quando perguntarem se é preciso enviar código-fonte,
+   responda **sim** e envie o `new-tab-X.Y.Z-sources.zip`.
+4. Na versão não listada, a revisão é automática. Baixe o `.xpi` assinado.
+
+No Developer Edition, Nightly e ESR também é possível instalar sem assinatura, com
+`xpinstall.signatures.required = false` em `about:config`.
+
+### Chrome
+
+O Chrome não instala extensões de fora da Chrome Web Store de forma permanente (exceto por
+política corporativa); o Google assina o pacote no envio.
+
+1. Crie uma conta no _Chrome Web Store Developer Dashboard_ (há uma taxa única de registro).
+2. _Novo item_ → envie o `new-tab-X.Y.Z-chrome.zip`.
+3. Defina a visibilidade (**Pública**, **Não listada** ou **Particular**) e preencha a
+   justificativa de cada permissão; os textos da seção [Permissões](README.md#permissões) do
+   README servem.
