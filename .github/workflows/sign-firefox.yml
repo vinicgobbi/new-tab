@@ -62,8 +62,20 @@ jobs:
             --pattern "new-tab-${VERSION}-sources.zip"
           unzip -q "dist/new-tab-${VERSION}-firefox.zip" -d dist/extension
 
+      # Só o script de reserva (scripts/amo-signed-xpi.mjs) é necessário do repositório.
+      - name: Checkout dos scripts
+        if: steps.credentials.outputs.enabled == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: repo
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      # Pode falhar depois do envio (ex.: 502 do AMO enquanto espera a aprovação). Nesse caso a
+      # versão já está no AMO e não pode ser reenviada; o passo seguinte busca o .xpi assinado.
       - name: Assinar no AMO (não listada)
         if: steps.credentials.outputs.enabled == 'true'
+        continue-on-error: true
         env:
           # O web-ext lê as credenciais destas variáveis (nada de segredo na linha de comando).
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
@@ -75,6 +87,16 @@ jobs:
             --channel unlisted \
             --upload-source-code "dist/new-tab-${VERSION}-sources.zip" \
             --approval-timeout 1800000
+
+      # Reserva: também cobre repetir o workflow para uma versão já enviada ao AMO.
+      - name: Buscar no AMO o .xpi já assinado
+        if: steps.credentials.outputs.enabled == 'true' && hashFiles('dist/signed/*.xpi') == ''
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          mkdir -p dist/signed
+          node repo/scripts/amo-signed-xpi.mjs "$VERSION" "dist/signed/new-tab-${VERSION}-amo.xpi"
 
       - name: Anexar o .xpi assinado à release
         if: steps.credentials.outputs.enabled == 'true'

@@ -108,8 +108,12 @@ e anexa o `new-tab-X.Y.Z-firefox-signed.xpi` à release. Para ativar:
 
 Sem esses secrets, o passo só avisa e não falha. Para assinar uma versão que já tem release (ou
 repetir uma assinatura que falhou), use _Actions → Assinar Firefox → Run workflow_ com a versão
-(`X.Y.Z`). O AMO não aceita a mesma versão duas vezes: se ela já foi enviada à mão, baixe o `.xpi`
-pelo Developer Hub.
+(`X.Y.Z`).
+
+O AMO não aceita a mesma versão duas vezes. Se a versão já foi enviada (à mão, ou numa execução em
+que a API do AMO falhou no meio da espera), o `web-ext` falha e o workflow usa
+[`scripts/amo-signed-xpi.mjs`](scripts/amo-signed-xpi.mjs): ele espera a revisão terminar e baixa
+o `.xpi` assinado direto da API do AMO.
 
 Uma extensão não listada não se atualiza sozinha. O ID fixo (`newtab@vinicgobbi.dev.br`) mantém
 os dados entre versões.
