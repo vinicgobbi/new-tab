@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          # Com branch protection na main, configure o secret RELEASE_TOKEN (ver README).
+          # Com branch protection na main, configure o secret RELEASE_TOKEN (ver CONTRIBUTING.md).
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
 
       - name: Setup Python
