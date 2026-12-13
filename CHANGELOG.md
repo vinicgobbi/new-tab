@@ -1,3 +1,9 @@
+## v0.7.1 (2026-12-13)
+
+### Correções
+
+- **firefox**: substitui também a página inicial
+
 ## v0.7.0 (2026-12-12)
 
 ### Novidades
